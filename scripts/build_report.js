@@ -106,7 +106,7 @@ const s1 = [
     ['Bài toán', '(1) Phân loại cảm xúc 3 lớp (tiêu cực, trung tính, tích cực); (2) Phân loại chủ đề/khía cạnh đa nhãn (10 khía cạnh) + khám phá chủ đề không giám sát NMF'],
     ['Mô hình (CLO1)', isFull4 ? 'Đủ 4/4 mô hình: Naive Bayes + TF-IDF, XGBoost + CountVectorizer, XLM-RoBERTa Multi-task, ViSoBERT Multi-task (BERT-based tiếng Việt) + xuất ONNX INT8' : 'Naive Bayes + TF-IDF, XGBoost + CountVectorizer (đã chạy); XLM-RoBERTa, ViSoBERT Multi-task + ONNX INT8'],
     ['Công nghệ (CLO2)', 'Python 3.11, underthesea, scikit-learn, XGBoost, PyTorch, Transformers, ONNX Runtime, DVC, MLflow, FastAPI, SQLAlchemy, Docker/Compose, GitHub Actions, Streamlit'],
-    ['Kho mã nguồn', 'https://github.com/binlinh06/PTCHTTM'],
+    ['Kho mã nguồn', 'https://github.com/TMon283/PTCHTTM'],
   ], W2, { header: false, labelCol: true }),
   T('Thông tin cơ bản của dự án — Nhóm 13'),
 
@@ -361,7 +361,7 @@ const s5 = [br(), H1('Tài liệu tham khảo'), ...refs.map(r => new Paragraph(
 const readSrc = f => fs.readFileSync(path.join(ROOT, f), 'utf8').trim();
 const s6 = [
   br(), H1('Phụ lục: Mã nguồn chính'),
-  P('Toàn bộ mã nguồn được quản lý tại https://github.com/binlinh06/PTCHTTM. Dưới đây trích cấu hình CI và test kiểm chứng API.'),
+  P('Toàn bộ mã nguồn được quản lý tại https://github.com/TMon283/PTCHTTM. Dưới đây trích cấu hình CI và test kiểm chứng API.'),
   H3('A. GitHub Actions CI (.github/workflows/ci.yml)'),
   ...code(readSrc('.github/workflows/ci.yml')),
   H3('B. Unit Test tiền xử lý (tests/test_preprocess.py)'),

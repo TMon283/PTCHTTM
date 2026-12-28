@@ -139,7 +139,7 @@ def main(out_path: str):
         ("Thành viên 4", "Vũ Thu Trang (B24DTCN172)", "Dashboard Streamlit nâng cao, giám sát Drift (Evidently), kiểm thử tải (Locust), deploy & báo cáo/slide"),
         ("", "", ""),
         ("Giảng viên HD", "Hà Thị Thanh", "Môn Phát triển các hệ thống thông minh"),
-        ("Kho mã nguồn", "https://github.com/binlinh06/PTCHTTM", "Quản lý mã nguồn, DVC và GitHub Actions"),
+        ("Kho mã nguồn", "https://github.com/TMon283/PTCHTTM", "Quản lý mã nguồn, DVC và GitHub Actions"),
         ("Trạng thái", "Xong / Đang làm / Chưa bắt đầu", f"Hiện tại: {done_cnt} Xong, {wip_cnt} Đang làm, {len(TASKS) - done_cnt - wip_cnt} Chưa bắt đầu"),
     ]
     for i, rr in enumerate(rows, 1):
