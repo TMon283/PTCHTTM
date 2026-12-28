@@ -38,7 +38,7 @@ const t2 = T([
     '- Dữ liệu thu thập 3 nguồn: Tiki (API công khai), Shopee (API / tập mở Shopee Việt Nam), Google Reviews (Google Places API / tập mở đánh giá địa điểm), lưu dạng JSONL tại data/raw/ và theo dõi bằng DVC.\n' +
     '- Lược đồ thống nhất: review_id, source, product_id, product_name, category, content, rating, created_at, crawled_at (tuyệt đối không lưu tên/ảnh/SĐT người đánh giá).'],
   ['Đầu ra mong muốn đạt được',
-    '- Kho mã nguồn chuẩn hóa tại https://github.com/TMon283/PTCHTTM có README.md, .env.example, DVC pipeline và GitHub Actions CI/CD xanh.\n' +
+    '- Kho mã nguồn chuẩn hóa tại https://github.com/binlinh06/PTCHTTM có README.md, .env.example, DVC pipeline và GitHub Actions CI/CD xanh.\n' +
     '- Bảng so sánh đầy đủ 4 mô hình (Accuracy, Precision, Recall, F1, Confusion Matrix, Latency đầu–cuối, Kích thước) lưu trên MLflow.\n' +
     '- Web App hoàn chỉnh gồm Inference API (FastAPI + Docker) và Dashboard Streamlit hỗ trợ phân tích trực tiếp, thống kê đa nguồn và ghi nhận phản hồi chỉnh nhãn.\n' +
     '- Báo cáo đánh giá mô hình, kế hoạch dự án, lịch trình chi tiết và slide thuyết trình.'],
