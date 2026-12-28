@@ -1,0 +1,47 @@
+{
+  "health": {
+    "status": "ok",
+    "backend": "onnx",
+    "model_version": "visobert-onnx-int8-v1",
+    "num_aspects": 10
+  },
+  "stats": {
+    "total_predictions": 1018,
+    "total_feedback": 0,
+    "by_sentiment": {
+      "tiêu cực": 299,
+      "trung tính": 138,
+      "tích cực": 581
+    },
+    "by_source": {
+      "google": 250,
+      "shopee": 238,
+      "tiki": 30,
+      "visfd": 500
+    }
+  },
+  "predict_sample": {
+    "sentiment": "tích cực",
+    "confidence": 0.987,
+    "aspects": [
+      "BATTERY",
+      "DESIGN"
+    ],
+    "model_version": "visobert-onnx-int8-v1",
+    "latency_ms": 11.08,
+    "prediction_id": 1019
+  },
+  "predict_neg": {
+    "sentiment": "tiêu cực",
+    "confidence": 0.9935,
+    "aspects": [
+      "BATTERY",
+      "GENERAL",
+      "SCREEN"
+    ],
+    "model_version": "visobert-onnx-int8-v1",
+    "latency_ms": 12.17,
+    "prediction_id": 1020
+  },
+  "predict_empty_status": 422
+}

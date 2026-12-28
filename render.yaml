@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ptchttm-review-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: MODEL_BACKEND
+        value: auto
+      - key: PORT
+        value: "8000"
+    healthCheckPath: /health

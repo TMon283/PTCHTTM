@@ -1,0 +1,1443 @@
+{
+  "config": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "epochs": 3,
+    "max_len": 128,
+    "batch_size": 16,
+    "lr": 2e-05,
+    "weight_decay": 0.01,
+    "bert_model_name": "ViSoBERT",
+    "bert_checkpoint": "uitnlp/visobert",
+    "xlmr_model_name": "XLM-RoBERTa",
+    "xlmr_checkpoint": "FacebookAI/xlm-roberta-base",
+    "xgb_max_features": 50000,
+    "xgb_n_estimators": 600,
+    "xgb_topic_estimators": 300,
+    "nmf_topics": 8,
+    "latency_samples": 150,
+    "export_onnx_quantized": true,
+    "primary_serving_backend": "onnx"
+  },
+  "split_sizes": {
+    "train": {
+      "raw": 7786,
+      "after_clean": 7786,
+      "in_split_duplicates_removed": 8,
+      "cross_split_leakage_removed": 0,
+      "kept": 7778
+    },
+    "dev": {
+      "raw": 1112,
+      "after_clean": 1112,
+      "in_split_duplicates_removed": 1,
+      "cross_split_leakage_removed": 3,
+      "kept": 1108
+    },
+    "test": {
+      "raw": 2224,
+      "after_clean": 2224,
+      "in_split_duplicates_removed": 0,
+      "cross_split_leakage_removed": 8,
+      "kept": 2216
+    }
+  },
+  "aspects": [
+    "BATTERY",
+    "CAMERA",
+    "DESIGN",
+    "FEATURES",
+    "GENERAL",
+    "PERFORMANCE",
+    "PRICE",
+    "SCREEN",
+    "SER&ACC",
+    "STORAGE"
+  ],
+  "preprocess_seconds": 30.5,
+  "preprocess_stats": {
+    "n_reviews": 11102,
+    "avg_words_raw": 36.18969555035129,
+    "avg_words_norm": 36.74608178706539,
+    "avg_tokens_seg": 32.19419924337957,
+    "vocab_raw": 19191,
+    "vocab_norm": 7372,
+    "vocab_seg": 12506,
+    "pct_with_emoji_token": 4.629796433075121
+  },
+  "crawled_sources": {
+    "tiki": 30,
+    "shopee": 238,
+    "google": 250
+  },
+  "env": {
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "torch": "2.14.1+cu126",
+    "cpu_threads_benchmark": 4
+  },
+  "eda": {
+    "sentiment_by_split": {
+      "train": {
+        "tiêu cực": 2713,
+        "trung tính": 992,
+        "tích cực": 4073
+      },
+      "dev": {
+        "tiêu cực": 373,
+        "trung tính": 144,
+        "tích cực": 591
+      },
+      "test": {
+        "tiêu cực": 819,
+        "trung tính": 263,
+        "tích cực": 1134
+      }
+    },
+    "star_counts": {
+      "1": 1828,
+      "2": 826,
+      "3": 1425,
+      "4": 1850,
+      "5": 5173
+    },
+    "star_vs_content_agreement_pct": 73.97548481522136,
+    "star_vs_content_crosstab": {
+      "1": {
+        "tiêu cực": 1662,
+        "trung tính": 111,
+        "tích cực": 36
+      },
+      "2": {
+        "tiêu cực": 674,
+        "trung tính": 103,
+        "tích cực": 40
+      },
+      "3": {
+        "tiêu cực": 904,
+        "trung tính": 313,
+        "tích cực": 175
+      },
+      "4": {
+        "tiêu cực": 445,
+        "trung tính": 447,
+        "tích cực": 923
+      },
+      "5": {
+        "tiêu cực": 192,
+        "trung tính": 392,
+        "tích cực": 4515
+      }
+    },
+    "pct_45star_but_negative": 9.213190627711889,
+    "aspect_counts": {
+      "GENERAL": 6922,
+      "PERFORMANCE": 5883,
+      "BATTERY": 5113,
+      "FEATURES": 3722,
+      "CAMERA": 3020,
+      "PRICE": 2879,
+      "SER&ACC": 2877,
+      "DESIGN": 1957,
+      "SCREEN": 1338,
+      "STORAGE": 132
+    },
+    "aspects_per_review_mean": 3.0483696631237613,
+    "length_words": {
+      "mean": 36.18969555035129,
+      "median": 30.0,
+      "p95": 78.0,
+      "max": 205
+    },
+    "top_words": {
+      "tiêu cực": [
+        [
+          "không",
+          2827
+        ],
+        [
+          "pin",
+          1160
+        ],
+        [
+          "bị",
+          1152
+        ],
+        [
+          "mới",
+          998
+        ],
+        [
+          "lỗi",
+          580
+        ],
+        [
+          "chơi",
+          576
+        ],
+        [
+          "game",
+          519
+        ],
+        [
+          "nhanh",
+          496
+        ],
+        [
+          "ngày",
+          484
+        ],
+        [
+          "màn_hình",
+          482
+        ],
+        [
+          "sạc",
+          452
+        ],
+        [
+          "camera",
+          440
+        ],
+        [
+          "tháng",
+          427
+        ],
+        [
+          "tệ",
+          407
+        ],
+        [
+          "hơn",
+          406
+        ]
+      ],
+      "trung tính": [
+        [
+          "không",
+          865
+        ],
+        [
+          "ổn",
+          601
+        ],
+        [
+          "pin",
+          476
+        ],
+        [
+          "mới",
+          311
+        ],
+        [
+          "bị",
+          273
+        ],
+        [
+          "chơi",
+          270
+        ],
+        [
+          "game",
+          252
+        ],
+        [
+          "tốt",
+          236
+        ],
+        [
+          "camera",
+          224
+        ],
+        [
+          "nhanh",
+          209
+        ],
+        [
+          "giá",
+          207
+        ],
+        [
+          "thứ",
+          184
+        ],
+        [
+          "sạc",
+          183
+        ],
+        [
+          "chỉ",
+          181
+        ],
+        [
+          "chơi game",
+          173
+        ]
+      ],
+      "tích cực": [
+        [
+          "pin",
+          2350
+        ],
+        [
+          "không",
+          2314
+        ],
+        [
+          "ổn",
+          2313
+        ],
+        [
+          "tốt",
+          1811
+        ],
+        [
+          "đẹp",
+          1529
+        ],
+        [
+          "game",
+          1240
+        ],
+        [
+          "chơi",
+          1203
+        ],
+        [
+          "mượt",
+          1136
+        ],
+        [
+          "giá",
+          1103
+        ],
+        [
+          "trâu",
+          1030
+        ],
+        [
+          "camera",
+          998
+        ],
+        [
+          "mới",
+          950
+        ],
+        [
+          "chụp",
+          924
+        ],
+        [
+          "chơi game",
+          896
+        ],
+        [
+          "pin trâu",
+          879
+        ]
+      ]
+    }
+  },
+  "nmf_topics": [
+    [
+      "đẹp",
+      "chụp",
+      "camera",
+      "hình",
+      "ảnh",
+      "thiết_kế",
+      "nét",
+      "mượt",
+      "màn_hình",
+      "trâu"
+    ],
+    [
+      "bị",
+      "mới",
+      "1",
+      "lỗi",
+      "tháng",
+      "2",
+      "đơ",
+      "đổi",
+      "ngày",
+      "nghe"
+    ],
+    [
+      "nhân_viên",
+      "nhiệt_tình",
+      "thế_giới",
+      "di_động",
+      "tư_vấn",
+      "phục_vụ",
+      "tốt",
+      "chu_đáo",
+      "tại",
+      "vui_vẻ"
+    ],
+    [
+      "pin",
+      "sạc",
+      "nhanh",
+      "hết",
+      "tụt",
+      "ngày",
+      "đầy",
+      "trâu",
+      "nóng",
+      "2"
+    ],
+    [
+      "chơi",
+      "game",
+      "mượt",
+      "lag",
+      "liên_quân",
+      "trâu",
+      "nóng",
+      "giật",
+      "pubg",
+      "ngon"
+    ],
+    [
+      "ổn",
+      "thứ",
+      "đều",
+      "xài",
+      "tạm",
+      "camera",
+      "pin",
+      "ngày",
+      "chỉ",
+      "1"
+    ],
+    [
+      "giá",
+      "tốt",
+      "tầm",
+      "ngon",
+      "trâu",
+      "so",
+      "hơn",
+      "cấu_hình",
+      "tiền",
+      "cao"
+    ],
+    [
+      "tay",
+      "vân",
+      "nhạy",
+      "mở",
+      "cảm_biến",
+      "khuôn_mặt",
+      "khóa",
+      "chậm",
+      "nhận_diện",
+      "kém"
+    ]
+  ],
+  "models": {
+    "Naive Bayes": {
+      "params": {
+        "alpha": 0.01,
+        "features": 28665,
+        "ngram": "1-2",
+        "weighting": "TF-IDF"
+      },
+      "sentiment": {
+        "accuracy": 0.8122743682310469,
+        "macro_precision": 0.6976513740759551,
+        "macro_recall": 0.6533338354208654,
+        "macro_f1": 0.6541314714604743,
+        "precision_per_class": {
+          "tiêu cực": 0.8044692737430168,
+          "trung tính": 0.44,
+          "tích cực": 0.8484848484848485
+        },
+        "recall_per_class": {
+          "tiêu cực": 0.8791208791208791,
+          "trung tính": 0.16730038022813687,
+          "tích cực": 0.9135802469135802
+        },
+        "f1_per_class": {
+          "tiêu cực": 0.8401400233372228,
+          "trung tính": 0.24242424242424243,
+          "tích cực": 0.8798301486199576
+        },
+        "confusion": [
+          [
+            720,
+            30,
+            69
+          ],
+          [
+            103,
+            44,
+            116
+          ],
+          [
+            72,
+            26,
+            1036
+          ]
+        ],
+        "accuracy_mean": 0.8122743682310469,
+        "accuracy_std": 0.0,
+        "macro_precision_mean": 0.6976513740759551,
+        "macro_precision_std": 0.0,
+        "macro_recall_mean": 0.6533338354208654,
+        "macro_recall_std": 0.0,
+        "macro_f1_mean": 0.6541314714604743,
+        "macro_f1_std": 0.0
+      },
+      "topic": {
+        "micro_precision": 0.735981308411215,
+        "micro_recall": 0.7530255490811295,
+        "micro_f1": 0.7444058784432465,
+        "macro_precision": 0.7461299063050804,
+        "macro_recall": 0.63416336017135,
+        "macro_f1": 0.6601907385778146,
+        "precision_per_aspect": {
+          "BATTERY": 0.8184553660982948,
+          "CAMERA": 0.7684426229508197,
+          "DESIGN": 0.7458333333333333,
+          "FEATURES": 0.7445573294629898,
+          "GENERAL": 0.6998304126625212,
+          "PERFORMANCE": 0.707681849082257,
+          "PRICE": 0.7392156862745098,
+          "SCREEN": 0.6388888888888888,
+          "SER&ACC": 0.7650602409638554,
+          "STORAGE": 0.8333333333333334
+        },
+        "recall_per_aspect": {
+          "BATTERY": 0.8087215064420218,
+          "CAMERA": 0.6421232876712328,
+          "DESIGN": 0.45202020202020204,
+          "FEATURES": 0.7256011315417256,
+          "GENERAL": 0.9003636363636364,
+          "PERFORMANCE": 0.8927958833619211,
+          "PRICE": 0.6637323943661971,
+          "SCREEN": 0.4275092936802974,
+          "SER&ACC": 0.643581081081081,
+          "STORAGE": 0.18518518518518517
+        },
+        "f1_per_aspect": {
+          "BATTERY": 0.8135593220338984,
+          "CAMERA": 0.6996268656716418,
+          "DESIGN": 0.5628930817610063,
+          "FEATURES": 0.7349570200573066,
+          "GENERAL": 0.787531806615776,
+          "PERFORMANCE": 0.7895335608646189,
+          "PRICE": 0.699443413729128,
+          "SCREEN": 0.512249443207127,
+          "SER&ACC": 0.6990825688073394,
+          "STORAGE": 0.30303030303030304
+        },
+        "thresholds": {
+          "BATTERY": 0.6,
+          "CAMERA": 0.475,
+          "DESIGN": 0.4,
+          "FEATURES": 0.425,
+          "GENERAL": 0.4,
+          "PERFORMANCE": 0.4,
+          "PRICE": 0.375,
+          "SCREEN": 0.225,
+          "SER&ACC": 0.3,
+          "STORAGE": 0.15
+        }
+      },
+      "train_seconds": 0.065,
+      "latency_ms_cpu": 5.86,
+      "size_mb": 11.27,
+      "behavior": {
+        "pass_rate": 0.6666666666666666,
+        "cases": [
+          {
+            "loại": "negation",
+            "câu gốc": "máy dùng rất tốt",
+            "câu biến đổi": "máy dùng không tốt",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": false
+          },
+          {
+            "loại": "negation",
+            "câu gốc": "pin trâu, hài lòng",
+            "câu biến đổi": "pin không trâu, không hài lòng",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": false
+          },
+          {
+            "loại": "negation",
+            "câu gốc": "giao hàng nhanh",
+            "câu biến đổi": "giao hàng không nhanh chút nào",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "no_diacritic",
+            "câu gốc": "điện thoại đẹp, chụp ảnh nét",
+            "câu biến đổi": "dien thoai dep, chup anh net",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "no_diacritic",
+            "câu gốc": "máy hay bị đơ, rất thất vọng",
+            "câu biến đổi": "may hay bi do, rat that vong",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tích cực",
+            "đạt": false
+          },
+          {
+            "loại": "teencode",
+            "câu gốc": "sản phẩm không được tốt",
+            "câu biến đổi": "sp ko đc tốt",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "teencode",
+            "câu gốc": "rất ổn, cảm ơn cửa hàng",
+            "câu biến đổi": "rất oke, thanks shop",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "product_name",
+            "câu gốc": "iPhone dùng mượt, pin tốt",
+            "câu biến đổi": "Samsung dùng mượt, pin tốt",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "product_name",
+            "câu gốc": "Oppo camera mờ, pin tụt nhanh",
+            "câu biến đổi": "Xiaomi camera mờ, pin tụt nhanh",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "emoji",
+            "câu gốc": "máy ổn 😍",
+            "câu biến đổi": "máy ổn 😡",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": false
+          },
+          {
+            "loại": "html_noise",
+            "câu gốc": "pin rất trâu, máy đẹp",
+            "câu biến đổi": "<b>pin rất trâu</b>, máy đẹp https://abc.vn",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "elongation",
+            "câu gốc": "giao hàng chậm quá",
+            "câu biến đổi": "giao hàng chậm quáaaaa",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          }
+        ]
+      }
+    },
+    "XGBoost + CountVectorizer": {
+      "params": {
+        "n_estimators": 600,
+        "topic_estimators": 300,
+        "features": 28665,
+        "best_iteration": 550,
+        "class_weighting": "balanced + sqrt_scale_pos_weight + dev_thresholds"
+      },
+      "sentiment": {
+        "accuracy": 0.8234055354993983,
+        "macro_precision": 0.7281579409089423,
+        "macro_recall": 0.7319271558111158,
+        "macro_f1": 0.729694290836116,
+        "precision_per_class": {
+          "tiêu cực": 0.8372093023255814,
+          "trung tính": 0.4419475655430712,
+          "tích cực": 0.9017447199265382
+        },
+        "recall_per_class": {
+          "tiêu cực": 0.8791208791208791,
+          "trung tính": 0.44866920152091255,
+          "tích cực": 0.8659611992945326
+        },
+        "f1_per_class": {
+          "tiêu cực": 0.8576533650982728,
+          "trung tính": 0.44528301886792454,
+          "tích cực": 0.8834907782276203
+        },
+        "confusion": [
+          [
+            720,
+            69,
+            30
+          ],
+          [
+            68,
+            118,
+            77
+          ],
+          [
+            72,
+            80,
+            982
+          ]
+        ],
+        "accuracy_mean": 0.8234055354993983,
+        "accuracy_std": 0.002978187405719504,
+        "macro_precision_mean": 0.7281579409089423,
+        "macro_precision_std": 0.003818037362996644,
+        "macro_recall_mean": 0.7319271558111158,
+        "macro_recall_std": 0.004367789542597631,
+        "macro_f1_mean": 0.729694290836116,
+        "macro_f1_std": 0.0040693647821851715
+      },
+      "topic": {
+        "micro_precision": 0.843920908708456,
+        "micro_recall": 0.8991483639623488,
+        "micro_f1": 0.8706597222222222,
+        "macro_precision": 0.8227556005963083,
+        "macro_recall": 0.8680901790294238,
+        "macro_f1": 0.8396756297927229,
+        "precision_per_aspect": {
+          "BATTERY": 0.9521951219512195,
+          "CAMERA": 0.9216965742251223,
+          "DESIGN": 0.9185667752442996,
+          "FEATURES": 0.8372413793103448,
+          "GENERAL": 0.7827715355805244,
+          "PERFORMANCE": 0.8449920508744038,
+          "PRICE": 0.8860971524288107,
+          "SCREEN": 0.8067226890756303,
+          "SER&ACC": 0.7272727272727273,
+          "STORAGE": 0.55
+        },
+        "recall_per_aspect": {
+          "BATTERY": 0.9672943508424182,
+          "CAMERA": 0.9674657534246576,
+          "DESIGN": 0.7121212121212122,
+          "FEATURES": 0.8585572842998586,
+          "GENERAL": 0.912,
+          "PERFORMANCE": 0.9116638078902229,
+          "PRICE": 0.9313380281690141,
+          "SCREEN": 0.7137546468401487,
+          "SER&ACC": 0.8918918918918919,
+          "STORAGE": 0.8148148148148148
+        },
+        "f1_per_aspect": {
+          "BATTERY": 0.95968534906588,
+          "CAMERA": 0.9440267335004177,
+          "DESIGN": 0.802275960170697,
+          "FEATURES": 0.8477653631284916,
+          "GENERAL": 0.8424588511924757,
+          "PERFORMANCE": 0.8770627062706271,
+          "PRICE": 0.9081545064377683,
+          "SCREEN": 0.757396449704142,
+          "SER&ACC": 0.8012139605462822,
+          "STORAGE": 0.6567164179104478
+        },
+        "thresholds": {
+          "BATTERY": 0.3,
+          "CAMERA": 0.3,
+          "DESIGN": 0.575,
+          "FEATURES": 0.375,
+          "GENERAL": 0.35,
+          "PERFORMANCE": 0.3,
+          "PRICE": 0.425,
+          "SCREEN": 0.625,
+          "SER&ACC": 0.2,
+          "STORAGE": 0.2
+        }
+      },
+      "train_seconds": 120.91,
+      "latency_ms_cpu": 8.11,
+      "size_mb": 9.85,
+      "behavior": {
+        "pass_rate": 0.8333333333333334,
+        "cases": [
+          {
+            "loại": "negation",
+            "câu gốc": "máy dùng rất tốt",
+            "câu biến đổi": "máy dùng không tốt",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "negation",
+            "câu gốc": "pin trâu, hài lòng",
+            "câu biến đổi": "pin không trâu, không hài lòng",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "negation",
+            "câu gốc": "giao hàng nhanh",
+            "câu biến đổi": "giao hàng không nhanh chút nào",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": false
+          },
+          {
+            "loại": "no_diacritic",
+            "câu gốc": "điện thoại đẹp, chụp ảnh nét",
+            "câu biến đổi": "dien thoai dep, chup anh net",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": false
+          },
+          {
+            "loại": "no_diacritic",
+            "câu gốc": "máy hay bị đơ, rất thất vọng",
+            "câu biến đổi": "may hay bi do, rat that vong",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "teencode",
+            "câu gốc": "sản phẩm không được tốt",
+            "câu biến đổi": "sp ko đc tốt",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "teencode",
+            "câu gốc": "rất ổn, cảm ơn cửa hàng",
+            "câu biến đổi": "rất oke, thanks shop",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "product_name",
+            "câu gốc": "iPhone dùng mượt, pin tốt",
+            "câu biến đổi": "Samsung dùng mượt, pin tốt",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "product_name",
+            "câu gốc": "Oppo camera mờ, pin tụt nhanh",
+            "câu biến đổi": "Xiaomi camera mờ, pin tụt nhanh",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "emoji",
+            "câu gốc": "máy ổn 😍",
+            "câu biến đổi": "máy ổn 😡",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "trung tính",
+            "đạt": true
+          },
+          {
+            "loại": "html_noise",
+            "câu gốc": "pin rất trâu, máy đẹp",
+            "câu biến đổi": "<b>pin rất trâu</b>, máy đẹp https://abc.vn",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "elongation",
+            "câu gốc": "giao hàng chậm quá",
+            "câu biến đổi": "giao hàng chậm quáaaaa",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          }
+        ]
+      }
+    },
+    "XLM-RoBERTa": {
+      "params": {
+        "checkpoint": "FacebookAI/xlm-roberta-base",
+        "architecture": "MultiTaskSharedEncoder(Sentiment+Topic)",
+        "input": "norm",
+        "lr": 2e-05,
+        "epochs": 3,
+        "max_len": 128,
+        "batch_size": 16,
+        "class_weighting": "sqrt_balanced + sqrt_pos_weight + dev_threshold_tuning"
+      },
+      "sentiment": {
+        "accuracy": 0.8574007220216606,
+        "macro_precision": 0.7719917379866237,
+        "macro_recall": 0.7800075106792471,
+        "macro_f1": 0.7756179635706267,
+        "precision_per_class": {
+          "tiêu cực": 0.899876390605686,
+          "trung tính": 0.4965277777777778,
+          "tích cực": 0.9195710455764075
+        },
+        "recall_per_class": {
+          "tiêu cực": 0.8888888888888888,
+          "trung tính": 0.5437262357414449,
+          "tích cực": 0.9074074074074074
+        },
+        "f1_per_class": {
+          "tiêu cực": 0.8943488943488943,
+          "trung tính": 0.5190562613430127,
+          "tích cực": 0.9134487350199734
+        },
+        "confusion": [
+          [
+            728,
+            73,
+            18
+          ],
+          [
+            48,
+            143,
+            72
+          ],
+          [
+            33,
+            72,
+            1029
+          ]
+        ]
+      },
+      "topic": {
+        "micro_precision": 0.8106865843148521,
+        "micro_recall": 0.8432690871059316,
+        "micro_f1": 0.8266569022336141,
+        "macro_precision": 0.786233397365436,
+        "macro_recall": 0.7934861374485352,
+        "macro_f1": 0.7883618811165684,
+        "precision_per_aspect": {
+          "BATTERY": 0.9458174904942965,
+          "CAMERA": 0.9086378737541528,
+          "DESIGN": 0.7957559681697612,
+          "FEATURES": 0.6953405017921147,
+          "GENERAL": 0.7655217965653897,
+          "PERFORMANCE": 0.7689822294022617,
+          "PRICE": 0.8802177858439202,
+          "SCREEN": 0.774468085106383,
+          "SER&ACC": 0.8090737240075614,
+          "STORAGE": 0.5185185185185185
+        },
+        "recall_per_aspect": {
+          "BATTERY": 0.9861248761149654,
+          "CAMERA": 0.9366438356164384,
+          "DESIGN": 0.7575757575757576,
+          "FEATURES": 0.8231966053748232,
+          "GENERAL": 0.8429090909090909,
+          "PERFORMANCE": 0.8164665523156089,
+          "PRICE": 0.8538732394366197,
+          "SCREEN": 0.6765799256505576,
+          "SER&ACC": 0.722972972972973,
+          "STORAGE": 0.5185185185185185
+        },
+        "f1_per_aspect": {
+          "BATTERY": 0.9655507035419699,
+          "CAMERA": 0.9224283305227656,
+          "DESIGN": 0.7761966364812419,
+          "FEATURES": 0.7538860103626943,
+          "GENERAL": 0.8023537556247836,
+          "PERFORMANCE": 0.7920133111480865,
+          "PRICE": 0.8668453976764968,
+          "SCREEN": 0.7222222222222222,
+          "SER&ACC": 0.7636039250669046,
+          "STORAGE": 0.5185185185185185
+        },
+        "thresholds": {
+          "BATTERY": 0.55,
+          "CAMERA": 0.7,
+          "DESIGN": 0.45,
+          "FEATURES": 0.45,
+          "GENERAL": 0.55,
+          "PERFORMANCE": 0.475,
+          "PRICE": 0.675,
+          "SCREEN": 0.675,
+          "SER&ACC": 0.425,
+          "STORAGE": 0.4
+        }
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.3995,
+          "dev_sent_macro_f1": 0.759,
+          "dev_topic_micro_f1": 0.7193,
+          "dev_combined": 0.7391
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.9583,
+          "dev_sent_macro_f1": 0.7741,
+          "dev_topic_micro_f1": 0.8117,
+          "dev_combined": 0.7929
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.7668,
+          "dev_sent_macro_f1": 0.7888,
+          "dev_topic_micro_f1": 0.8317,
+          "dev_combined": 0.8102
+        }
+      ],
+      "train_seconds": 673.67,
+      "latency_ms_cpu": 55.76,
+      "size_mb": 1112.21,
+      "params_m": 278.05,
+      "behavior": {
+        "pass_rate": 0.8333333333333334,
+        "cases": [
+          {
+            "loại": "negation",
+            "câu gốc": "máy dùng rất tốt",
+            "câu biến đổi": "máy dùng không tốt",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "negation",
+            "câu gốc": "pin trâu, hài lòng",
+            "câu biến đổi": "pin không trâu, không hài lòng",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "negation",
+            "câu gốc": "giao hàng nhanh",
+            "câu biến đổi": "giao hàng không nhanh chút nào",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "no_diacritic",
+            "câu gốc": "điện thoại đẹp, chụp ảnh nét",
+            "câu biến đổi": "dien thoai dep, chup anh net",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": false
+          },
+          {
+            "loại": "no_diacritic",
+            "câu gốc": "máy hay bị đơ, rất thất vọng",
+            "câu biến đổi": "may hay bi do, rat that vong",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "teencode",
+            "câu gốc": "sản phẩm không được tốt",
+            "câu biến đổi": "sp ko đc tốt",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "teencode",
+            "câu gốc": "rất ổn, cảm ơn cửa hàng",
+            "câu biến đổi": "rất oke, thanks shop",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "product_name",
+            "câu gốc": "iPhone dùng mượt, pin tốt",
+            "câu biến đổi": "Samsung dùng mượt, pin tốt",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "product_name",
+            "câu gốc": "Oppo camera mờ, pin tụt nhanh",
+            "câu biến đổi": "Xiaomi camera mờ, pin tụt nhanh",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "emoji",
+            "câu gốc": "máy ổn 😍",
+            "câu biến đổi": "máy ổn 😡",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": false
+          },
+          {
+            "loại": "html_noise",
+            "câu gốc": "pin rất trâu, máy đẹp",
+            "câu biến đổi": "<b>pin rất trâu</b>, máy đẹp https://abc.vn",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "elongation",
+            "câu gốc": "giao hàng chậm quá",
+            "câu biến đổi": "giao hàng chậm quáaaaa",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          }
+        ]
+      }
+    },
+    "ViSoBERT": {
+      "params": {
+        "checkpoint": "uitnlp/visobert",
+        "architecture": "MultiTaskSharedEncoder(Sentiment+Topic)",
+        "input": "norm",
+        "lr": 2e-05,
+        "epochs": 3,
+        "max_len": 128,
+        "batch_size": 16,
+        "class_weighting": "sqrt_balanced + sqrt_pos_weight + dev_threshold_tuning"
+      },
+      "sentiment": {
+        "accuracy": 0.8416064981949458,
+        "macro_precision": 0.7531845266902017,
+        "macro_recall": 0.7677284614335734,
+        "macro_f1": 0.7590516170278953,
+        "precision_per_class": {
+          "tiêu cực": 0.8887515451174289,
+          "trung tính": 0.45222929936305734,
+          "tích cực": 0.918572735590119
+        },
+        "recall_per_class": {
+          "tiêu cực": 0.8778998778998779,
+          "trung tính": 0.5399239543726235,
+          "tích cực": 0.8853615520282186
+        },
+        "f1_per_class": {
+          "tiêu cực": 0.8832923832923832,
+          "trung tính": 0.49220103986135183,
+          "tích cực": 0.9016614279299506
+        },
+        "confusion": [
+          [
+            719,
+            78,
+            22
+          ],
+          [
+            54,
+            142,
+            67
+          ],
+          [
+            36,
+            94,
+            1004
+          ]
+        ]
+      },
+      "topic": {
+        "micro_precision": 0.8092761770906536,
+        "micro_recall": 0.8603018078589572,
+        "micro_f1": 0.8340092699884125,
+        "macro_precision": 0.8015325619386667,
+        "macro_recall": 0.8194451560562868,
+        "macro_f1": 0.8064432943848701,
+        "precision_per_aspect": {
+          "BATTERY": 0.9514370664023786,
+          "CAMERA": 0.9104234527687296,
+          "DESIGN": 0.8129251700680272,
+          "FEATURES": 0.7313432835820896,
+          "GENERAL": 0.7372685185185185,
+          "PERFORMANCE": 0.7897233201581028,
+          "PRICE": 0.8982142857142857,
+          "SCREEN": 0.7725321888412017,
+          "SER&ACC": 0.7552083333333334,
+          "STORAGE": 0.65625
+        },
+        "recall_per_aspect": {
+          "BATTERY": 0.9514370664023786,
+          "CAMERA": 0.9571917808219178,
+          "DESIGN": 0.6035353535353535,
+          "FEATURES": 0.8316831683168316,
+          "GENERAL": 0.9265454545454546,
+          "PERFORMANCE": 0.8567753001715266,
+          "PRICE": 0.8855633802816901,
+          "SCREEN": 0.6691449814126395,
+          "SER&ACC": 0.7347972972972973,
+          "STORAGE": 0.7777777777777778
+        },
+        "f1_per_aspect": {
+          "BATTERY": 0.9514370664023786,
+          "CAMERA": 0.9332220367278798,
+          "DESIGN": 0.6927536231884058,
+          "FEATURES": 0.7782925215089345,
+          "GENERAL": 0.8211408314534322,
+          "PERFORMANCE": 0.8218839983545866,
+          "PRICE": 0.8918439716312057,
+          "SCREEN": 0.7171314741035857,
+          "SER&ACC": 0.7448630136986302,
+          "STORAGE": 0.711864406779661
+        },
+        "thresholds": {
+          "BATTERY": 0.475,
+          "CAMERA": 0.55,
+          "DESIGN": 0.6,
+          "FEATURES": 0.4,
+          "GENERAL": 0.4,
+          "PERFORMANCE": 0.4,
+          "PRICE": 0.625,
+          "SCREEN": 0.7,
+          "SER&ACC": 0.4,
+          "STORAGE": 0.675
+        }
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.3868,
+          "dev_sent_macro_f1": 0.7037,
+          "dev_topic_micro_f1": 0.7818,
+          "dev_combined": 0.7427
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.8967,
+          "dev_sent_macro_f1": 0.7546,
+          "dev_topic_micro_f1": 0.826,
+          "dev_combined": 0.7903
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.6843,
+          "dev_sent_macro_f1": 0.7516,
+          "dev_topic_micro_f1": 0.8346,
+          "dev_combined": 0.7931
+        }
+      ],
+      "train_seconds": 501.48,
+      "latency_ms_cpu": 114.39,
+      "size_mb": 390.3,
+      "params_m": 97.58,
+      "behavior": {
+        "pass_rate": 0.75,
+        "cases": [
+          {
+            "loại": "negation",
+            "câu gốc": "máy dùng rất tốt",
+            "câu biến đổi": "máy dùng không tốt",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "negation",
+            "câu gốc": "pin trâu, hài lòng",
+            "câu biến đổi": "pin không trâu, không hài lòng",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "negation",
+            "câu gốc": "giao hàng nhanh",
+            "câu biến đổi": "giao hàng không nhanh chút nào",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": false
+          },
+          {
+            "loại": "no_diacritic",
+            "câu gốc": "điện thoại đẹp, chụp ảnh nét",
+            "câu biến đổi": "dien thoai dep, chup anh net",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": false
+          },
+          {
+            "loại": "no_diacritic",
+            "câu gốc": "máy hay bị đơ, rất thất vọng",
+            "câu biến đổi": "may hay bi do, rat that vong",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "teencode",
+            "câu gốc": "sản phẩm không được tốt",
+            "câu biến đổi": "sp ko đc tốt",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "teencode",
+            "câu gốc": "rất ổn, cảm ơn cửa hàng",
+            "câu biến đổi": "rất oke, thanks shop",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "product_name",
+            "câu gốc": "iPhone dùng mượt, pin tốt",
+            "câu biến đổi": "Samsung dùng mượt, pin tốt",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "product_name",
+            "câu gốc": "Oppo camera mờ, pin tụt nhanh",
+            "câu biến đổi": "Xiaomi camera mờ, pin tụt nhanh",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          },
+          {
+            "loại": "emoji",
+            "câu gốc": "máy ổn 😍",
+            "câu biến đổi": "máy ổn 😡",
+            "kỳ vọng": "đổi",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": false
+          },
+          {
+            "loại": "html_noise",
+            "câu gốc": "pin rất trâu, máy đẹp",
+            "câu biến đổi": "<b>pin rất trâu</b>, máy đẹp https://abc.vn",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tích cực",
+            "dự đoán mới": "tích cực",
+            "đạt": true
+          },
+          {
+            "loại": "elongation",
+            "câu gốc": "giao hàng chậm quá",
+            "câu biến đổi": "giao hàng chậm quáaaaa",
+            "kỳ vọng": "giữ",
+            "dự đoán gốc": "tiêu cực",
+            "dự đoán mới": "tiêu cực",
+            "đạt": true
+          }
+        ]
+      },
+      "onnx_int8": {
+        "model_name": "ViSoBERT",
+        "checkpoint": "uitnlp/visobert",
+        "onnx_file": "model_int8.onnx",
+        "quantized_int8": true,
+        "aspects": [
+          "BATTERY",
+          "CAMERA",
+          "DESIGN",
+          "FEATURES",
+          "GENERAL",
+          "PERFORMANCE",
+          "PRICE",
+          "SCREEN",
+          "SER&ACC",
+          "STORAGE"
+        ],
+        "sent_labels": [
+          "tiêu cực",
+          "trung tính",
+          "tích cực"
+        ],
+        "topic_thresholds": [
+          0.475,
+          0.55,
+          0.6,
+          0.4,
+          0.4,
+          0.4,
+          0.625,
+          0.7,
+          0.4,
+          0.675
+        ],
+        "max_len": 128,
+        "preprocess_mode": "norm",
+        "model_version": "visobert-onnx-int8-v1",
+        "size_mb": 133.58,
+        "parity_same_arg": true,
+        "parity_max_logit_diff": 0.1853,
+        "latency_ms_cpu": 30.73,
+        "test_metrics": {
+          "accuracy": 0.8416,
+          "macro_precision": 0.7553,
+          "macro_recall": 0.7739,
+          "macro_f1": 0.7624,
+          "topic_micro_f1": 0.8334,
+          "topic_macro_f1": 0.8039,
+          "storage_f1": 0.6897
+        }
+      }
+    }
+  },
+  "best_sentiment_model": "XLM-RoBERTa",
+  "stage": "full_4_models",
+  "production_model": "ViSoBERT (ONNX INT8)"
+}

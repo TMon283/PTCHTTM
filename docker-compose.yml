@@ -1,0 +1,30 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_BACKEND: auto
+      XGB_MODEL_PATH: models/xgb.pkl
+      DATABASE_URL: sqlite:///data/app.db
+      PORT: "8000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models:ro
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://api:8000
+      PRED_CSV: data/processed/predictions.csv
+      DATABASE_URL: sqlite:///data/app.db
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      - api

@@ -1,0 +1,30 @@
+name: Scheduled Multi-Source Crawl
+
+on:
+  schedule:
+    - cron: "0 2 * * 0"  # Chủ nhật hàng tuần lúc 02:00 UTC
+  workflow_dispatch:
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install crawler dependencies
+        run: pip install requests pyyaml datasets
+
+      - name: Run 3-source review crawler (Tiki, Shopee, Google Reviews)
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: python crawler/run_all.py
+
+      - name: Upload crawled snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: crawled-reviews-${{ github.run_number }}
+          path: data/raw/*.jsonl

@@ -1,0 +1,45 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: |
+          pip install -r requirements-api.txt
+          pip install pytest httpx ruff pyyaml
+
+      - name: Lint with Ruff
+        run: ruff check src api dashboard crawler tests
+
+      - name: Run Unit, Data Pipeline & API Smoke Tests
+        run: pytest -v tests
+
+  docker-build:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure models directory exists for Docker build check
+        run: mkdir -p models
+
+      - name: Build Inference API Docker image
+        run: docker build -t review-api:${{ github.sha }} .
+
+      - name: Build Dashboard Docker image
+        run: docker build -f Dockerfile.dashboard -t review-dashboard:${{ github.sha }} .
+
+  # TODO (Vũ Thu Trang / Hoàng Thái Minh):
+  #   Bật job deploy-cd khi đã kết nối Render Deploy Hook hoặc Google Cloud Run secret trên GitHub.

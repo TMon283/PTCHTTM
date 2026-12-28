@@ -1,0 +1,53 @@
+{
+  "split_sizes": {
+    "train": {
+      "raw": 7786,
+      "after_clean": 7786,
+      "in_split_duplicates_removed": 8,
+      "cross_split_leakage_removed": 0,
+      "kept": 7778
+    },
+    "dev": {
+      "raw": 1112,
+      "after_clean": 1112,
+      "in_split_duplicates_removed": 1,
+      "cross_split_leakage_removed": 3,
+      "kept": 1108
+    },
+    "test": {
+      "raw": 2224,
+      "after_clean": 2224,
+      "in_split_duplicates_removed": 0,
+      "cross_split_leakage_removed": 8,
+      "kept": 2216
+    }
+  },
+  "aspects": [
+    "BATTERY",
+    "CAMERA",
+    "DESIGN",
+    "FEATURES",
+    "GENERAL",
+    "PERFORMANCE",
+    "PRICE",
+    "SCREEN",
+    "SER&ACC",
+    "STORAGE"
+  ],
+  "preprocess_seconds": 30.5,
+  "preprocess_stats": {
+    "n_reviews": 11102,
+    "avg_words_raw": 36.18969555035129,
+    "avg_words_norm": 36.74608178706539,
+    "avg_tokens_seg": 32.19419924337957,
+    "vocab_raw": 19191,
+    "vocab_norm": 7372,
+    "vocab_seg": 12506,
+    "pct_with_emoji_token": 4.629796433075121
+  },
+  "crawled_sources": {
+    "tiki": 30,
+    "shopee": 238,
+    "google": 250
+  }
+}

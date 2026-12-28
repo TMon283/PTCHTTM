@@ -1,0 +1,71 @@
+stages:
+  crawl:
+    cmd: python crawler/run_all.py
+    deps:
+      - crawler/base.py
+      - crawler/tiki_reviews.py
+      - crawler/shopee_reviews.py
+      - crawler/google_reviews.py
+      - crawler/run_all.py
+    params:
+      - crawl.tiki_category_id
+      - crawl.tiki_max_products
+      - crawl.tiki_max_pages
+      - crawl.shopee_max_items
+      - crawl.google_max_items
+    outs:
+      - data/raw/tiki.jsonl
+      - data/raw/shopee.jsonl
+      - data/raw/google.jsonl
+      - data/raw/crawl_summary.json
+    frozen: true  # chạy chủ động bằng `dvc repro -f crawl`
+
+  prepare:
+    cmd: python src/prepare_data.py
+    deps:
+      - src/prepare_data.py
+      - src/vi_preprocess.py
+    params:
+      - data.uit_visfd_url
+      - data.min_text_len
+    outs:
+      - data/processed/train.csv
+      - data/processed/dev.csv
+      - data/processed/test.csv
+      - data/processed/data_summary.json
+
+  train:
+    cmd: python src/run_experiments.py --include-transformers
+    deps:
+      - src/run_experiments.py
+      - src/export_onnx.py
+      - src/vi_preprocess.py
+      - src/db.py
+      - data/processed/train.csv
+      - data/processed/dev.csv
+      - data/processed/test.csv
+      - data/processed/data_summary.json
+    params:
+      - train.seeds
+      - train.epochs
+      - train.max_len
+      - train.batch_size
+      - train.lr
+      - train.bert_checkpoint
+      - train.xlmr_checkpoint
+      - train.xgb_max_features
+      - train.xgb_n_estimators
+      - train.xgb_topic_estimators
+      - train.nmf_topics
+    outs:
+      - models/nb.pkl
+      - models/xgb.pkl
+      - models/visobert_onnx/metadata.json
+      - data/processed/predictions.csv
+      - results/eda_overview.png
+      - results/model_comparison.png
+      - results/confusion_matrices.png
+      - results/topic_f1.png
+    metrics:
+      - results/metrics.json:
+          cache: false

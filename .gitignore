@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment & secrets
+.env
+.env.local
+
+# MLflow & local DB runtime
+mlruns/
+mlartifacts/
+mlflow.db
+data/app.db
+*.db-journal
+
+# Node / docs build cache
+scripts/node_modules/
+node_modules/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large DVC-tracked data, ONNX weights (>100MB GitHub limit) & local DVC remote cache
+.dvc/tmp/
+.dvc/cache/
+.dvc_remote/
+data/raw/uit_visfd/
+data/processed/train.csv
+data/processed/dev.csv
+data/processed/test.csv
+*.onnx
+*.onnx.data
+models/visobert_pt/
+models/xlmr_pt/

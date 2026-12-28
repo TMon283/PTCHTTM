@@ -1,0 +1,35 @@
+crawl:
+  tiki_category_id: 1789
+  tiki_max_products: 8
+  tiki_max_pages: 5
+  tiki_delay_sec: 0.6
+  shopee_max_items: 250
+  google_max_items: 250
+  google_place_ids:
+    - ChIJ_0_N4YordTERsB4x5i0M3gA
+    - ChIJN1t_tDeuEmsRUsoyG83frY4
+
+data:
+  uit_visfd_url: https://github.com/LuongPhan/UIT-ViSFD/raw/main/UIT-ViSFD.zip
+  raw_dir: data/raw
+  processed_dir: data/processed
+  min_text_len: 2
+
+train:
+  seeds: [42, 43, 44]
+  epochs: 3
+  max_len: 128
+  batch_size: 16
+  lr: 2.0e-5
+  weight_decay: 0.01
+  bert_model_name: ViSoBERT
+  bert_checkpoint: uitnlp/visobert
+  xlmr_model_name: XLM-RoBERTa
+  xlmr_checkpoint: FacebookAI/xlm-roberta-base
+  xgb_max_features: 50000
+  xgb_n_estimators: 600
+  xgb_topic_estimators: 300
+  nmf_topics: 8
+  latency_samples: 150
+  export_onnx_quantized: true
+  primary_serving_backend: onnx

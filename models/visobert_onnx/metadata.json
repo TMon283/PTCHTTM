@@ -1,0 +1,51 @@
+{
+  "model_name": "ViSoBERT",
+  "checkpoint": "uitnlp/visobert",
+  "onnx_file": "model_int8.onnx",
+  "quantized_int8": true,
+  "aspects": [
+    "BATTERY",
+    "CAMERA",
+    "DESIGN",
+    "FEATURES",
+    "GENERAL",
+    "PERFORMANCE",
+    "PRICE",
+    "SCREEN",
+    "SER&ACC",
+    "STORAGE"
+  ],
+  "sent_labels": [
+    "tiêu cực",
+    "trung tính",
+    "tích cực"
+  ],
+  "topic_thresholds": [
+    0.475,
+    0.55,
+    0.6,
+    0.4,
+    0.4,
+    0.4,
+    0.625,
+    0.7,
+    0.4,
+    0.675
+  ],
+  "max_len": 128,
+  "preprocess_mode": "norm",
+  "model_version": "visobert-onnx-int8-v1",
+  "size_mb": 133.58,
+  "parity_same_arg": true,
+  "parity_max_logit_diff": 0.1853,
+  "latency_ms_cpu": 30.73,
+  "test_metrics": {
+    "accuracy": 0.8416,
+    "macro_precision": 0.7553,
+    "macro_recall": 0.7739,
+    "macro_f1": 0.7624,
+    "topic_micro_f1": 0.8334,
+    "topic_macro_f1": 0.8039,
+    "storage_f1": 0.6897
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "ptchttm-docs-build",
+  "private": true,
+  "dependencies": {
+    "docx": "^9.0.0"
+  }
+}

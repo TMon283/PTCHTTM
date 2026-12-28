@@ -1,0 +1,23 @@
+{
+  "ran_at": "2026-12-28T10:34:46Z",
+  "sources": {
+    "tiki": {
+      "total": 30,
+      "added": 30,
+      "skipped": 85,
+      "products_scanned": 7
+    },
+    "shopee": {
+      "total": 0,
+      "added": 0,
+      "skipped": 0,
+      "mode": "open_corpus"
+    },
+    "google": {
+      "total": 250,
+      "added": 250,
+      "skipped": 0,
+      "mode": "open_corpus"
+    }
+  }
+}
