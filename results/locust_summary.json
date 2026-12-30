@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-30T13:59:19.931524+00:00",
+  "host": "http://127.0.0.1:8000",
+  "target_users": 30,
+  "spawn_rate": 5.0,
+  "total": {
+    "num_requests": 1199,
+    "num_failures": 0,
+    "fail_ratio": 0.0,
+    "avg_ms": 24.35,
+    "p50_ms": 19.0,
+    "p95_ms": 59.0,
+    "p99_ms": 100.0,
+    "max_ms": 216.32,
+    "rps": 43.75
+  },
+  "endpoints": {
+    "GET /health": {
+      "num_requests": 104,
+      "num_failures": 0,
+      "fail_ratio": 0.0,
+      "avg_ms": 4.91,
+      "min_ms": 1.39,
+      "p50_ms": 3.0,
+      "p95_ms": 16.0,
+      "p99_ms": 28.0,
+      "max_ms": 34.7,
+      "rps": 3.79
+    },
+    "POST /batch-predict": {
+      "num_requests": 222,
+      "num_failures": 0,
+      "fail_ratio": 0.0,
+      "avg_ms": 24.82,
+      "min_ms": 10.12,
+      "p50_ms": 22.0,
+      "p95_ms": 53.0,
+      "p99_ms": 67.0,
+      "max_ms": 119.73,
+      "rps": 8.1
+    },
+    "POST /predict": {
+      "num_requests": 741,
+      "num_failures": 0,
+      "fail_ratio": 0.0,
+      "avg_ms": 29.2,
+      "min_ms": 10.77,
+      "p50_ms": 21.0,
+      "p95_ms": 68.0,
+      "p99_ms": 110.0,
+      "max_ms": 216.32,
+      "rps": 27.04
+    },
+    "GET /stats": {
+      "num_requests": 132,
+      "num_failures": 0,
+      "fail_ratio": 0.0,
+      "avg_ms": 11.65,
+      "min_ms": 2.89,
+      "p50_ms": 6.0,
+      "p95_ms": 42.0,
+      "p99_ms": 64.0,
+      "max_ms": 80.54,
+      "rps": 4.82
+    }
+  }
+}
