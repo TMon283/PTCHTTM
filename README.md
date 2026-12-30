@@ -3,14 +3,16 @@
 **Customer Review Sentiment & Topic Analysis Platform** — **Nhóm 13**  
 Môn học: *Phát triển hệ thống thông minh* | Giảng viên hướng dẫn: **Hà Thị Thanh**
 
-## 1. Thành viên & Phân công tiến độ (Mốc hiện tại: 31/39 đầu việc — ~79%)
+## 1. Thành viên & Phân công tiến độ (Mốc hiện tại: 36/39 đầu việc — ~92%)
+
+- **Live Public Demo Dashboard (Streamlit Cloud + Render API):** https://ptchttm-aktm7y8w8lof8xklcw7mpp.streamlit.app
 
 | Thành viên | MSSV | Vai trò | Phần đã hoàn thành | Phần thành viên tiếp tục hoàn thiện |
 | :--- | :--- | :--- | :--- | :--- |
 | **Hoàng Thái Minh** | `B24DTCN144` | Trưởng nhóm — Backend & MLOps | Hoàn thiện cấu trúc repo, sửa lỗi `vi_preprocess.py`, FastAPI (`lifespan`, validation, DB log, `/feedback`, hỗ trợ ONNX + XGBoost), SQLAlchemy DB, Docker Compose, DVC, CI/CD, `pytest` & `ruff` xanh 100% | Ghép CD tự động deploy lên Render/Cloud Run khi nhóm chốt môi trường public |
 | **Trần Anh Quốc** | `B24DTCN153` | Dữ liệu & Crawler | **Hoàn thành 100% Dữ liệu & Crawler:** Kiểm tra trực tiếp `robots.txt` & pháp lý (`docs/crawler_compliance.md`), mở rộng bộ 3 crawler đạt **1.530 đánh giá** (530 Tiki, 500 Shopee đa ngành hàng, 500 Google Reviews + Places API New `place_id`/`searchText` đọc `.env`), bộ Label Studio (`docs/annotation_guideline.md`, `configs/label_studio_config.xml`), gán nhãn tập vàng 150 mẫu đa nguồn (**Cohen's kappa = 0,8015**, QWK = 0,9280) + đánh giá ngoài miền OOD (`src/gold_evaluation.py`), cấu hình & script DVC remote Google Drive (`docs/dvc_gdrive_setup.md`, `scripts/setup_dvc_remote.sh/.ps1`) + 5 unit test mới | Đã hoàn thành toàn bộ phần phụ trách (khi nhóm có `GOOGLE_PLACES_API_KEY` và Google Drive Folder ID chỉ cần điền vào `.env` và chạy 1 lệnh `setup_dvc_remote`) |
 | **Trần Ngọc Linh** | `B24DTCN129` | Mô hình & Đánh giá (CLO1) | **Hoàn thành 100% CLO1:** Chạy đủ 4/4 mô hình (`Naive Bayes`, `XGBoost + CountVectorizer`, `XLM-RoBERTa`, `ViSoBERT Multi-task`) trên cùng tập sạch leakage, đủ Accuracy/Precision/Recall/F1/Confusion Matrix/Latency CPU, xử lý lệch lớp + tối ưu ngưỡng `dev`, MLflow tracking, xuất & kiểm chứng **ViSoBERT ONNX INT8** (`models/visobert_onnx/`), phân tích lỗi & kiểm thử hành vi | Đã hoàn thành toàn bộ phần phụ trách (sẵn sàng hỗ trợ review báo cáo & phản biện) |
-| **Vũ Thu Trang** | `B24DTCN172` | Dashboard, Kiểm thử & Báo cáo | Đã chạy bản Streamlit baseline (`dashboard/app.py`) kết nối API + DB, có sẵn khung `src/monitor_drift.py` (Evidently) và `locustfile.py`; đồng gán nhãn Annotator 2 tập vàng | Nâng cấp Dashboard (upload batch CSV, biểu đồ NMF, tab Drift), chạy kiểm thử tải Locust & Evidently drift, deploy public URL, chụp ảnh màn hình Dashboard và hoàn thiện Slide thuyết trình cuối kỳ |
+| **Vũ Thu Trang** | `B24DTCN172` | Dashboard, Kiểm thử & Báo cáo | **Hoàn thành Dashboard, Giám sát, Kiểm thử tải & Public Demo:** Nâng cấp Streamlit Dashboard 6 tab (`dashboard/app.py`: lọc thời gian, biểu đồ 8 chủ đề NMF, upload batch CSV gọi `/batch-predict`, tab Evidently Data Drift), hoàn thiện & chạy thật `src/monitor_drift.py` (KS/Chi-square, cảnh báo tự động, HTML + biểu đồ) và `locustfile.py` (30 users, 1.199 req, 0% lỗi, 43,75 RPS, p50 = 19 ms, p95 = 59 ms), thêm 5 unit test (`tests/test_trang_dashboard_drift.py`), deploy public Render + Streamlit Cloud, chụp & chèn 4 ảnh Dashboard vào Báo cáo + dàn ý slide (`docs/slide_outline_nhom13.md`); đồng gán nhãn tập vàng | Hoàn thiện file Slide thuyết trình `.pptx` cuối kỳ |
 
 ---
 
@@ -29,7 +31,9 @@ PTCHTTM/
 ├── docs/
 │   ├── crawler_compliance.md   # Báo cáo kiểm tra robots.txt, điều khoản & bảo vệ PII
 │   ├── annotation_guideline.md # Hướng dẫn gán nhãn tập vàng & thang Cohen's kappa
-│   └── dvc_gdrive_setup.md     # Hướng dẫn gắn DVC remote Google Drive đồng bộ dữ liệu & ONNX
+│   ├── dvc_gdrive_setup.md     # Hướng dẫn gắn DVC remote Google Drive đồng bộ dữ liệu & ONNX
+│   ├── deploy_public_guide.md  # Hướng dẫn triển khai Public Demo (Render + Streamlit Cloud)
+│   └── slide_outline_nhom13.md # Dàn ý 10 slide thuyết trình cuối kỳ Nhóm 13
 ├── src/
 │   ├── vi_preprocess.py        # Tiền xử lý tiếng Việt dùng chung train & serving (underthesea)
 │   ├── prepare_data.py         # Tải UIT-ViSFD, khử trùng, lọc data leakage xuyên tập
@@ -39,7 +43,7 @@ PTCHTTM/
 │   ├── db.py                   # Tầng lưu trữ SQLAlchemy (SQLite mặc định / PostgreSQL)
 │   └── monitor_drift.py        # Khung giám sát Data Drift bằng Evidently
 ├── scripts/                    # Script sinh Báo cáo, Kế hoạch, Lịch trình, Sơ đồ & gắn DVC Google Drive
-├── tests/                      # Unit test tiền xử lý, dữ liệu, crawler, Label Studio/kappa & API (19 tests)
+├── tests/                      # Unit test tiền xử lý, dữ liệu, crawler, Label Studio/kappa, API & Dashboard/Drift (24 tests)
 ├── notebooks/                  # Notebook Colab chạy Transformer dùng trực tiếp mã nguồn src/
 ├── data/
 │   ├── raw/                    # Dữ liệu thô 3 nguồn (1.530 đánh giá: Tiki/Shopee/Google)
