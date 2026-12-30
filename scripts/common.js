@@ -13,9 +13,24 @@ function runs(text, opts = {}) {
 }
 
 function rich(text, opts = {}) {
-  const m = /^\*\*(.+?)\*\*(.*)$/s.exec(text);
-  if (!m) return runs(text, opts);
-  return [...runs(m[1], { ...opts, bold: true }), ...runs(m[2], opts)];
+  const out = [];
+  const tokRe = /(\*\*(.+?)\*\*|`([^`]+)`|\*([^*]+)\*)/gs;
+  let last = 0;
+  let m;
+  const s = String(text);
+  while ((m = tokRe.exec(s)) !== null) {
+    if (m.index > last) out.push(...runs(s.slice(last, m.index), opts));
+    if (m[2] !== undefined) {
+      out.push(...rich(m[2], { ...opts, bold: true }));
+    } else if (m[3] !== undefined) {
+      out.push(new TextRun({ text: m[3], font: 'Consolas', size: (opts.size || SIZE) - 4, bold: opts.bold, color: opts.color }));
+    } else if (m[4] !== undefined) {
+      out.push(...rich(m[4], { ...opts, italics: true }));
+    }
+    last = tokRe.lastIndex;
+  }
+  if (last < s.length) out.push(...runs(s.slice(last), opts));
+  return out.length ? out : runs(s, opts);
 }
 
 const P = (text, o = {}) => new Paragraph({ children: rich(text, o), alignment: o.align || AlignmentType.JUSTIFIED, spacing: { before: 0, after: o.after ?? 120, line: 300 } });
@@ -42,6 +57,7 @@ function table(rows, widths, { header = true, labelCol = false, size = 24, minHe
     width: { size: total, type: WidthType.DXA }, columnWidths: widths,
     rows: rows.map((r, ri) => new TableRow({
       tableHeader: header && ri === 0,
+      cantSplit: !minHeights[ri] && r.every(c => String(c).length < 600),
       height: minHeights[ri] ? { value: minHeights[ri], rule: 'atLeast' } : undefined,
       children: r.map((c, ci) => {
         const isHead = header && ri === 0, isLabel = labelCol && ci === 0;

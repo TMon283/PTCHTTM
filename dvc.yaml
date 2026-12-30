@@ -11,6 +11,7 @@ stages:
       - crawl.tiki_category_id
       - crawl.tiki_max_products
       - crawl.tiki_max_pages
+      - crawl.tiki_max_items
       - crawl.shopee_max_items
       - crawl.google_max_items
     outs:
@@ -68,4 +69,22 @@ stages:
       - results/topic_f1.png
     metrics:
       - results/metrics.json:
+          cache: false
+
+  gold_eval:
+    cmd: python src/gold_evaluation.py compute-kappa && python src/gold_evaluation.py evaluate
+    deps:
+      - src/gold_evaluation.py
+      - src/vi_preprocess.py
+      - data/gold/label_studio_annotations.json
+      - models/nb.pkl
+      - models/xgb.pkl
+    outs:
+      - data/gold/gold_test_set.csv
+      - data/gold/gold_test_set.json
+      - results/gold_ood_eval.png
+    metrics:
+      - results/gold_kappa.json:
+          cache: false
+      - results/gold_evaluation.json:
           cache: false

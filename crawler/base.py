@@ -31,6 +31,33 @@ def now_iso() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def load_dotenv_if_present(env_path: str = ".env") -> bool:
+    """Load key=value pairs from .env without overriding already-set environment variables.
+
+    Works with or without python-dotenv installed so lightweight CI environments stay safe.
+    """
+    if not os.path.exists(env_path):
+        return False
+    loaded = False
+    with open(env_path, encoding="utf-8") as f:
+        for raw_line in f:
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            # Strip inline comments outside quotes and surrounding quotes
+            val = val.strip()
+            if val and val[0] in ("'", '"') and len(val) >= 2 and val[-1] == val[0]:
+                val = val[1:-1]
+            else:
+                val = val.split("#", 1)[0].strip()
+            if key and val and key not in os.environ:
+                os.environ[key] = val
+                loaded = True
+    return loaded
+
+
 def make_session(user_agent: str = "Mozilla/5.0 (compatible; PTCHTTM-ResearchCrawler/1.0)") -> requests.Session:
     session = requests.Session()
     retry = Retry(

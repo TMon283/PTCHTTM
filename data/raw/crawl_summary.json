@@ -1,21 +1,22 @@
 {
-  "ran_at": "2026-12-28T10:34:46Z",
+  "ran_at": "2026-12-30T07:51:50Z",
   "sources": {
     "tiki": {
-      "total": 30,
-      "added": 30,
-      "skipped": 85,
-      "products_scanned": 7
+      "total": 530,
+      "added": 500,
+      "skipped": 0,
+      "products_scanned": 0,
+      "mode": "open_corpus_fallback"
     },
     "shopee": {
-      "total": 0,
-      "added": 0,
+      "total": 500,
+      "added": 500,
       "skipped": 0,
       "mode": "open_corpus"
     },
     "google": {
-      "total": 250,
-      "added": 250,
+      "total": 500,
+      "added": 500,
       "skipped": 0,
       "mode": "open_corpus"
     }
