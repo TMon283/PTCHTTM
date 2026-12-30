@@ -1,0 +1,487 @@
+{
+  "n_gold": 150,
+  "sources": {
+    "tiki": 50,
+    "shopee": 50,
+    "google": 50
+  },
+  "kappa_summary": {
+    "n_annotated": 150,
+    "annotators": [
+      "Trần Anh Quốc (B24DTCN153)",
+      "Vũ Thu Trang (B24DTCN172)"
+    ],
+    "sentiment": {
+      "raw_agreement_pct": 88.0,
+      "cohens_kappa": 0.8015,
+      "quadratic_weighted_kappa": 0.928,
+      "interpretation": "Rất cao (Almost Perfect)",
+      "confusion_matrix_a1_vs_a2": [
+        [
+          48,
+          6,
+          0
+        ],
+        [
+          5,
+          13,
+          3
+        ],
+        [
+          0,
+          4,
+          71
+        ]
+      ],
+      "labels": [
+        "tiêu cực",
+        "trung tính",
+        "tích cực"
+      ],
+      "n_disagreements": 18,
+      "by_source": {
+        "tiki": {
+          "n": 50,
+          "raw_agreement_pct": 86.0,
+          "cohens_kappa": 0.7714,
+          "interpretation": "Khá cao (Substantial)"
+        },
+        "shopee": {
+          "n": 50,
+          "raw_agreement_pct": 88.0,
+          "cohens_kappa": 0.7973,
+          "interpretation": "Khá cao (Substantial)"
+        },
+        "google": {
+          "n": 50,
+          "raw_agreement_pct": 90.0,
+          "cohens_kappa": 0.8347,
+          "interpretation": "Rất cao (Almost Perfect)"
+        }
+      }
+    },
+    "aspects": {
+      "macro_cohens_kappa": 0.9731,
+      "interpretation": "Rất cao (Almost Perfect)",
+      "per_aspect": {
+        "BATTERY": {
+          "support_a1": 2,
+          "support_a2": 2,
+          "raw_agreement_pct": 100.0,
+          "cohens_kappa": 1.0
+        },
+        "CAMERA": {
+          "support_a1": 3,
+          "support_a2": 3,
+          "raw_agreement_pct": 100.0,
+          "cohens_kappa": 1.0
+        },
+        "DESIGN": {
+          "support_a1": 58,
+          "support_a2": 57,
+          "raw_agreement_pct": 99.33,
+          "cohens_kappa": 0.9859
+        },
+        "FEATURES": {
+          "support_a1": 56,
+          "support_a2": 54,
+          "raw_agreement_pct": 98.67,
+          "cohens_kappa": 0.9713
+        },
+        "GENERAL": {
+          "support_a1": 58,
+          "support_a2": 48,
+          "raw_agreement_pct": 93.33,
+          "cohens_kappa": 0.8548
+        },
+        "PERFORMANCE": {
+          "support_a1": 27,
+          "support_a2": 27,
+          "raw_agreement_pct": 100.0,
+          "cohens_kappa": 1.0
+        },
+        "PRICE": {
+          "support_a1": 39,
+          "support_a2": 39,
+          "raw_agreement_pct": 100.0,
+          "cohens_kappa": 1.0
+        },
+        "SCREEN": {
+          "support_a1": 2,
+          "support_a2": 2,
+          "raw_agreement_pct": 100.0,
+          "cohens_kappa": 1.0
+        },
+        "SER&ACC": {
+          "support_a1": 85,
+          "support_a2": 81,
+          "raw_agreement_pct": 97.33,
+          "cohens_kappa": 0.9461
+        }
+      }
+    },
+    "gold_distribution": {
+      "sentiment_counts": {
+        "tiêu cực": 54,
+        "trung tính": 24,
+        "tích cực": 72
+      },
+      "by_source": {
+        "tiki": 50,
+        "shopee": 50,
+        "google": 50
+      },
+      "star_vs_gold_content_agreement_pct": 70.0
+    },
+    "sample_disagreements": [
+      {
+        "task_id": 17,
+        "source": "tiki",
+        "text": "Mình đã nhận được hàng theo yêu cầu. Mình xin đợt hàng tới mình nhận được sớm hơn chút vì mình cần dùng. Xin cảm ơn titi.",
+        "annotator_1": "trung tính",
+        "annotator_2": "tích cực",
+        "adjudicated": "trung tính",
+        "note": "Nhận hàng đủ nhưng góp ý giao sớm hơn"
+      },
+      {
+        "task_id": 19,
+        "source": "tiki",
+        "text": "Cho hỏi mình nhận hàng k có receiver usb? Giao hàng báo giao trễ giờ (mình đặt tiki 2h)",
+        "annotator_1": "tiêu cực",
+        "annotator_2": "trung tính",
+        "adjudicated": "tiêu cực",
+        "note": "Thắc mắc thiếu phụ kiện và phàn nàn giao trễ"
+      },
+      {
+        "task_id": 20,
+        "source": "tiki",
+        "text": "Lúc mở hộp ra thì nhìn như hàng bảo hành ấy nhưng ráp sử dụng thì cúng tạm được ko biết khi nào hư thôi",
+        "annotator_1": "trung tính",
+        "annotator_2": "tiêu cực",
+        "adjudicated": "trung tính",
+        "note": "Nghi ngờ ngoại hình nhưng dùng tạm được"
+      },
+      {
+        "task_id": 22,
+        "source": "tiki",
+        "text": "Nhỏ gọn, giao nhanh! Mới khui, Nhưng mặt dưới bị trầy xước? K biết nguyên nhân do đâu?",
+        "annotator_1": "trung tính",
+        "annotator_2": "tiêu cực",
+        "adjudicated": "trung tính",
+        "note": "Khen nhỏ gọn giao nhanh nhưng chê trầy xước"
+      },
+      {
+        "task_id": 30,
+        "source": "tiki",
+        "text": "TỐP NHẬN HÀNG ĐẦU TIÊN 😍. NGỌC NAM ❤️\r\nShop đăng 37.990k mà bán tận 39.990k. Bịp lắm nha. Hehe. AE săn sale qua mình nhé. Mình là Ngọc Nam 🤗🤗🤗",
+        "annotator_1": "tiêu cực",
+        "annotator_2": "trung tính",
+        "adjudicated": "tiêu cực",
+        "note": "Đánh 5 sao nhưng tố shop bán đắt hơn niêm yết"
+      },
+      {
+        "task_id": 40,
+        "source": "tiki",
+        "text": "Chọn size hơi khó chút do hiển thị tên thiếu chữ. Click êm.",
+        "annotator_1": "trung tính",
+        "annotator_2": "tích cực",
+        "adjudicated": "trung tính",
+        "note": "Chê chọn size khó, khen click êm"
+      },
+      {
+        "task_id": 44,
+        "source": "tiki",
+        "text": "không có silent, click chuột gây ra tiếng kêu lớn dùng trong công việc hơi gây ảnh hưởng tới người khác còn về trải nghiệm thì đồ của Apple Chính hãng. không có",
+        "annotator_1": "tích cực",
+        "annotator_2": "trung tính",
+        "adjudicated": "tích cực",
+        "note": "Góp ý tiếng click to nhưng khẳng định trải nghiệm chính hãng tốt"
+      },
+      {
+        "task_id": 52,
+        "source": "shopee",
+        "text": "có giống hình nhưng vải rất mỏng không đúng như trong hình . giá tiền tương đương với sản phẩm",
+        "annotator_1": "tiêu cực",
+        "annotator_2": "trung tính",
+        "adjudicated": "tiêu cực",
+        "note": "Chê vải mỏng không đúng hình dù nói tiền nào của nấy"
+      },
+      {
+        "task_id": 62,
+        "source": "shopee",
+        "text": "Sản phẩm tạm được, đóng gói không đẹp",
+        "annotator_1": "trung tính",
+        "annotator_2": "tiêu cực",
+        "adjudicated": "trung tính",
+        "note": "Sản phẩm tạm được nhưng đóng gói không đẹp"
+      },
+      {
+        "task_id": 69,
+        "source": "shopee",
+        "text": "k biết chất lượng thế nào Giao hàng nhanh. Mình đặt 4 cái nhưng bị vỡ mất 1 cái",
+        "annotator_1": "tiêu cực",
+        "annotator_2": "trung tính",
+        "adjudicated": "tiêu cực",
+        "note": "Giao nhanh nhưng vỡ 1/4 sản phẩm"
+      }
+    ]
+  },
+  "models": {
+    "Naive Bayes": {
+      "model_version": "nb-tfidf-v1",
+      "overall": {
+        "accuracy": 0.7133,
+        "macro_precision": 0.7222,
+        "macro_recall": 0.5679,
+        "macro_f1": 0.5561,
+        "f1_per_class": {
+          "tiêu cực": 0.7292,
+          "trung tính": 0.1481,
+          "tích cực": 0.791
+        },
+        "confusion_matrix": [
+          [
+            35,
+            0,
+            19
+          ],
+          [
+            6,
+            2,
+            16
+          ],
+          [
+            1,
+            1,
+            70
+          ]
+        ],
+        "topic_micro_f1": 0.478,
+        "topic_macro_f1": 0.2971
+      },
+      "by_source": {
+        "tiki": {
+          "accuracy": 0.78,
+          "macro_precision": 0.6952,
+          "macro_recall": 0.6412,
+          "macro_f1": 0.6278,
+          "f1_per_class": {
+            "tiêu cực": 0.8205,
+            "trung tính": 0.2,
+            "tích cực": 0.8627
+          },
+          "confusion_matrix": [
+            [
+              16,
+              0,
+              3
+            ],
+            [
+              4,
+              1,
+              3
+            ],
+            [
+              0,
+              1,
+              22
+            ]
+          ],
+          "topic_micro_f1": 0.5472,
+          "topic_macro_f1": 0.3382,
+          "n": 50
+        },
+        "shopee": {
+          "accuracy": 0.66,
+          "macro_precision": 0.8078,
+          "macro_recall": 0.525,
+          "macro_f1": 0.5306,
+          "f1_per_class": {
+            "tiêu cực": 0.6,
+            "trung tính": 0.25,
+            "tích cực": 0.7419
+          },
+          "confusion_matrix": [
+            [
+              9,
+              0,
+              10
+            ],
+            [
+              1,
+              1,
+              5
+            ],
+            [
+              1,
+              0,
+              23
+            ]
+          ],
+          "topic_micro_f1": 0.552,
+          "topic_macro_f1": 0.315,
+          "n": 50
+        },
+        "google": {
+          "accuracy": 0.7,
+          "macro_precision": 0.5167,
+          "macro_recall": 0.5417,
+          "macro_f1": 0.5073,
+          "f1_per_class": {
+            "tiêu cực": 0.7407,
+            "trung tính": 0.0,
+            "tích cực": 0.7812
+          },
+          "confusion_matrix": [
+            [
+              10,
+              0,
+              6
+            ],
+            [
+              1,
+              0,
+              8
+            ],
+            [
+              0,
+              0,
+              25
+            ]
+          ],
+          "topic_micro_f1": 0.3402,
+          "topic_macro_f1": 0.1876,
+          "n": 50
+        }
+      }
+    },
+    "XGBoost + CountVectorizer": {
+      "model_version": "xgboost-countvec-v1",
+      "overall": {
+        "accuracy": 0.74,
+        "macro_precision": 0.7048,
+        "macro_recall": 0.6698,
+        "macro_f1": 0.6743,
+        "f1_per_class": {
+          "tiêu cực": 0.7642,
+          "trung tính": 0.4615,
+          "tích cực": 0.7971
+        },
+        "confusion_matrix": [
+          [
+            47,
+            2,
+            5
+          ],
+          [
+            9,
+            9,
+            6
+          ],
+          [
+            13,
+            4,
+            55
+          ]
+        ],
+        "topic_micro_f1": 0.575,
+        "topic_macro_f1": 0.5362
+      },
+      "by_source": {
+        "tiki": {
+          "accuracy": 0.78,
+          "macro_precision": 0.8624,
+          "macro_recall": 0.7288,
+          "macro_f1": 0.754,
+          "f1_per_class": {
+            "tiêu cực": 0.766,
+            "trung tính": 0.6667,
+            "tích cực": 0.8293
+          },
+          "confusion_matrix": [
+            [
+              18,
+              0,
+              1
+            ],
+            [
+              4,
+              4,
+              0
+            ],
+            [
+              6,
+              0,
+              17
+            ]
+          ],
+          "topic_micro_f1": 0.5644,
+          "topic_macro_f1": 0.4269,
+          "n": 50
+        },
+        "shopee": {
+          "accuracy": 0.72,
+          "macro_precision": 0.6038,
+          "macro_recall": 0.5995,
+          "macro_f1": 0.585,
+          "f1_per_class": {
+            "tiêu cực": 0.7826,
+            "trung tính": 0.1818,
+            "tích cực": 0.7907
+          },
+          "confusion_matrix": [
+            [
+              18,
+              1,
+              0
+            ],
+            [
+              4,
+              1,
+              2
+            ],
+            [
+              5,
+              2,
+              17
+            ]
+          ],
+          "topic_micro_f1": 0.733,
+          "topic_macro_f1": 0.4894,
+          "n": 50
+        },
+        "google": {
+          "accuracy": 0.72,
+          "macro_precision": 0.6938,
+          "macro_recall": 0.6573,
+          "macro_f1": 0.6704,
+          "f1_per_class": {
+            "tiêu cực": 0.7333,
+            "trung tính": 0.5,
+            "tích cực": 0.7778
+          },
+          "confusion_matrix": [
+            [
+              11,
+              1,
+              4
+            ],
+            [
+              1,
+              4,
+              4
+            ],
+            [
+              2,
+              2,
+              21
+            ]
+          ],
+          "topic_micro_f1": 0.4369,
+          "topic_macro_f1": 0.2251,
+          "n": 50
+        }
+      }
+    }
+  }
+}

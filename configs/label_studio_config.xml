@@ -1,0 +1,33 @@
+<View>
+  <Header value="PTCHTTM Nhóm 13 — Gán nhãn Cảm xúc &amp; Chủ đề Đánh giá Sản phẩm" />
+  <View style="padding: 10px; background: #f8f9fa; border-radius: 6px; margin-bottom: 12px;">
+    <Text name="meta_source" value="Nguồn: $source | Ngành hàng: $category | Sao gốc: $rating | Sản phẩm/Địa điểm: $product_name" />
+  </View>
+  <View style="padding: 14px; border: 1px solid #d0d7de; border-radius: 6px; margin-bottom: 14px;">
+    <Text name="review_text" value="$text" />
+  </View>
+
+  <Header value="1. Nhãn Cảm xúc (chọn đúng 1 nhãn dựa trên nội dung văn bản)" size="5" />
+  <Choices name="sentiment" toName="review_text" choice="single" required="true" showInLine="true">
+    <Choice value="tiêu cực" alias="negative" />
+    <Choice value="trung tính" alias="neutral" />
+    <Choice value="tích cực" alias="positive" />
+  </Choices>
+
+  <Header value="2. Chủ đề / Khía cạnh xuất hiện trong đánh giá (chọn ít nhất 1)" size="5" />
+  <Choices name="aspects" toName="review_text" choice="multiple" required="true">
+    <Choice value="GENERAL" hint="Nhận xét tổng thể / chung chung" />
+    <Choice value="PRICE" hint="Giá cả, khuyến mãi, đáng tiền" />
+    <Choice value="SER&amp;ACC" hint="Giao hàng, đóng gói, nhân viên, bảo hành, dịch vụ" />
+    <Choice value="DESIGN" hint="Thiết kế, ngoại hình, form dáng, chất liệu, không gian" />
+    <Choice value="FEATURES" hint="Tính năng, công dụng, hương vị/thực đơn" />
+    <Choice value="PERFORMANCE" hint="Hiệu năng, độ mượt, chất lượng hoạt động, độ bền" />
+    <Choice value="BATTERY" hint="Pin, thời lượng pin, sạc" />
+    <Choice value="CAMERA" hint="Camera, chụp ảnh, quay phim" />
+    <Choice value="SCREEN" hint="Màn hình, hiển thị, cảm ứng" />
+    <Choice value="STORAGE" hint="Bộ nhớ, dung lượng lưu trữ" />
+  </Choices>
+
+  <Header value="3. Ghi chú trường hợp khó / mỉa mai / hai chiều (tùy chọn)" size="5" />
+  <TextArea name="note" toName="review_text" maxSubmissions="1" rows="2" placeholder="Ví dụ: Vừa khen pin vừa chê giao chậm..." />
+</View>

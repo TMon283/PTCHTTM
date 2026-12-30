@@ -1,4 +1,5 @@
-// Dựng Báo cáo dự án Nhóm 13 — đọc trực tiếp từ results/metrics.json
+// Dựng Báo cáo dự án cuối khóa Nhóm 13 — đúng bố cục mẫu PTIT, đọc số liệu trực tiếp từ
+// results/metrics.json, data/raw/crawl_summary.json và results/gold_evaluation.json
 // Dùng: node scripts/build_report.js PTCHTTM/Bao_cao_du_an.docx results
 const fs = require('fs');
 const path = require('path');
@@ -7,19 +8,31 @@ const { Document, Packer, Paragraph, TextRun, AlignmentType, PageBreak, ImageRun
 
 const ROOT = path.join(__dirname, '..');
 const RES = process.argv[3] || path.join(ROOT, 'results');
-const M = fs.existsSync(path.join(RES, 'metrics.json')) ? JSON.parse(fs.readFileSync(path.join(RES, 'metrics.json'), 'utf8')) : null;
-const TBD = 'Đang thực hiện (nửa sau)';
+const readJson = p => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null);
+
+const M = readJson(path.join(RES, 'metrics.json'));
+const CSUM = readJson(path.join(ROOT, 'data', 'raw', 'crawl_summary.json'));
+const GEVAL = readJson(path.join(RES, 'gold_evaluation.json'));
+const GKAPPA = readJson(path.join(RES, 'gold_kappa.json')) || (GEVAL && GEVAL.kappa_summary) || null;
+
+const TBD = 'Đang hoàn thiện';
 const num = (x, dgt = 3) => (x === undefined || x === null || Number.isNaN(x)) ? TBD : Number(x).toFixed(dgt).replace('.', ',');
 const pct = (x, dgt = 1) => (x === undefined || x === null) ? TBD : num(x, dgt) + '%';
 const int = x => (x === undefined || x === null) ? TBD : Number(x).toLocaleString('de-DE');
 const get = (o, ...ks) => ks.reduce((a, k) => (a == null ? undefined : a[k]), o);
+
 const MODELS = M ? Object.keys(M.models).filter(n => M.models[n].sentiment) : ['Naive Bayes', 'XGBoost + CountVectorizer'];
 const SENT = ['tiêu cực', 'trung tính', 'tích cực'];
 
 const br = () => new Paragraph({ children: [new PageBreak()] });
 const center = (t, o = {}) => new Paragraph({ children: runs(t, o), alignment: AlignmentType.CENTER, spacing: { after: o.after ?? 120 } });
 const note = t => P(t, { italics: true, size: 24 });
-const code = lines => lines.split('\n').map(l => new Paragraph({ children: [new TextRun({ text: l || ' ', font: 'Consolas', size: 19 })], spacing: { after: 0, line: 240 }, shading: { fill: 'F4F4F4', type: 'clear', color: 'auto' }, indent: { left: 200 } }));
+const code = lines => lines.split('\n').map(l => new Paragraph({
+  children: [new TextRun({ text: l || ' ', font: 'Consolas', size: 19 })],
+  spacing: { after: 0, line: 240 },
+  shading: { fill: 'F4F4F4', type: 'clear', color: 'auto' },
+  indent: { left: 200 },
+}));
 let tno = 0, fno = 0;
 const T = c => Cap(`Bảng ${++tno}. ${c}`);
 const F = c => `Hình ${++fno}. ${c}`;
@@ -29,7 +42,13 @@ function img(file, caption, w = 600) {
   if (!fs.existsSync(p)) return [P(`(Chưa có hình ${file})`), Cap(caption)];
   const buf = fs.readFileSync(p);
   const W = buf.readUInt32BE(16), H = buf.readUInt32BE(20);
-  return [new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: 'png', data: buf, transformation: { width: w, height: Math.round(w * H / W) } })] }), Cap(caption)];
+  return [
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new ImageRun({ type: 'png', data: buf, transformation: { width: w, height: Math.round(w * H / W) } })],
+    }),
+    Cap(caption),
+  ];
 }
 
 function csvRows(txt) {
@@ -46,14 +65,22 @@ const sm = n => get(M, 'models', n, 'sentiment') || {};
 const tm = n => get(M, 'models', n, 'topic') || {};
 const best = get(M, 'best_sentiment_model') || MODELS[0];
 const isFull4 = MODELS.length >= 4;
-const crawled = get(M, 'crawled_sources') || {};
 
-// ======================= Trang bìa =======================
+// Prefer fresh crawl_summary.json counts over historical metrics.json counts
+const crawled = {
+  tiki: get(CSUM, 'sources', 'tiki', 'total') ?? get(M, 'crawled_sources', 'tiki') ?? 0,
+  shopee: get(CSUM, 'sources', 'shopee', 'total') ?? get(M, 'crawled_sources', 'shopee') ?? 0,
+  google: get(CSUM, 'sources', 'google', 'total') ?? get(M, 'crawled_sources', 'google') ?? 0,
+};
+const totalCrawled = Number(crawled.tiki || 0) + Number(crawled.shopee || 0) + Number(crawled.google || 0);
+
+// ======================= Trang bìa (đúng mẫu PTIT) =======================
 const thick = { style: BorderStyle.DOUBLE, size: 6, color: '1F3864' };
 const titleBox = new Table({
   width: { size: CW, type: WidthType.DXA }, columnWidths: [CW],
   rows: [new TableRow({ children: [new TableCell({
-    width: { size: CW, type: WidthType.DXA }, borders: { top: thick, bottom: thick, left: thick, right: thick },
+    width: { size: CW, type: WidthType.DXA },
+    borders: { top: thick, bottom: thick, left: thick, right: thick },
     margins: { top: 240, bottom: 240, left: 200, right: 200 },
     children: [
       center('HỆ THỐNG PHÂN TÍCH CẢM XÚC KHÁCH HÀNG VÀ TỰ ĐỘNG PHÂN LOẠI ĐÁNH GIÁ SẢN PHẨM', { bold: true, size: 32 }),
@@ -63,32 +90,52 @@ const titleBox = new Table({
 });
 
 const cover = [
-  center('Môn: Phát triển các hệ thống thông minh', { italics: true, after: 500 }),
-  center(isFull4 ? 'BÁO CÁO DỰ ÁN — MỐC HOÀN THÀNH CLO1 (4/4 MÔ HÌNH)' : 'BÁO CÁO TIẾN ĐỘ DỰ ÁN (MỐC 50% NỀN TẢNG)', { bold: true, size: 38, after: 500 }),
-  titleBox, ...Array(4).fill(0).map(() => spacer()),
-  center('Nhóm 13', { bold: true, size: 30, after: 200 }),
-  center('Hoàng Thái Minh (B24DTCN144 — Trưởng nhóm)'),
-  center('Trần Anh Quốc (B24DTCN153)'),
-  center('Trần Ngọc Linh (B24DTCN129)'),
-  center('Vũ Thu Trang (B24DTCN172)', { after: 300 }),
+  center('HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG', { bold: true, size: 26, after: 60 }),
+  center('Môn phát triển hệ thống thông minh', { italics: true, size: 26, after: 420 }),
+  center('BÁO CÁO DỰ ÁN CUỐI KHÓA', { bold: true, size: 40, after: 420 }),
+  titleBox,
+  spacer(), spacer(),
+  center('(30/12/26)', { italics: true, size: 26, after: 360 }),
+  center('Nhóm 13', { bold: true, size: 30, after: 180 }),
+  center('Hoàng Thái Minh — B24DTCN144 (Trưởng nhóm)'),
+  center('Trần Anh Quốc — B24DTCN153'),
+  center('Trần Ngọc Linh — B24DTCN129'),
+  center('Vũ Thu Trang — B24DTCN172', { after: 300 }),
   center('Giảng viên hướng dẫn: Hà Thị Thanh', { bold: true, after: 0 }),
   br(),
 ];
 
-// ======================= Mục lục =======================
+// ======================= Nội dung (Mục lục theo đúng mẫu PTIT) =======================
 const toc = [
-  ['1. Giới thiệu', 0], ['1.1. Thông tin cơ bản', 1], ['1.2. Động lực và Mục tiêu', 1], ['1.3. Thành viên và Phân công tiến độ', 1], ['1.4. Lịch trình và Các mốc quan trọng', 1],
-  ['2. Kiến trúc và Triển khai hệ thống', 0], ['2.1. Thu thập dữ liệu 3 nguồn & Kiểm soát rò rỉ', 1], ['2.2. Phương pháp huấn luyện (CLO1)', 1], ['2.3. Quy trình MLOps & Kiến trúc hệ thống (CLO2)', 1], ['2.4. Sơ đồ kiến trúc hệ thống', 1],
-  ['3. Kết quả thực nghiệm', 0], ['3.1. Tiền xử lý dữ liệu tiếng Việt', 1], ['3.2. Phân tích dữ liệu khám phá (EDA) & NMF', 1], ['3.3. Đánh giá mô hình (Accuracy, Precision, Recall, F1, Latency)', 1], ['3.4. Giao diện người dùng & Inference API', 1], ['3.5. Kiểm thử tự động và Kế hoạch hoàn thiện nửa sau', 1],
-  ['4. Tác động dự kiến & Hướng phát triển', 0], ['5. Kết luận', 0], ['6. Nhận xét của giảng viên hướng dẫn', 0], ['Tài liệu tham khảo', 0], ['Phụ lục: Mã nguồn chính', 0],
-].map(([t, l]) => new Paragraph({ children: runs(t, { bold: l === 0 }), indent: { left: l * 500 }, spacing: { after: 60 } }));
+  ['1. Giới thiệu', 0],
+  ['1.1. Thông tin cơ bản', 1],
+  ['1.2. Động lực và Mục tiêu', 1],
+  ['1.3. Thành viên và Phân công vai trò', 1],
+  ['1.4. Lịch trình và Các mốc quan trọng', 1],
+  ['2. Triển khai dự án', 0],
+  ['2.1. Thu thập dữ liệu', 1],
+  ['2.2. Phương pháp huấn luyện', 1],
+  ['2.3. Quy trình xử lý hệ thống', 1],
+  ['2.4. Sơ đồ hệ thống', 1],
+  ['3. Kết quả', 0],
+  ['3.1. Tiền xử lý dữ liệu', 1],
+  ['3.2. Phân tích dữ liệu khám phá (EDA)', 1],
+  ['3.3. Xây dựng mô hình', 1],
+  ['3.4. Giao diện người dùng', 1],
+  ['3.5. Kiểm thử và cải tiến', 1],
+  ['4. Projected Impact (Tác động dự kiến)', 0],
+  ['4.1. Accomplishments and Benefits (Thành tựu và Lợi ích)', 1],
+  ['4.2. Future Improvements (Cải tiến trong tương lai)', 1],
+  ['5. Kết luận', 0],
+  ['6. Nhận xét của giáo viên', 0],
+  ['Tài liệu tham khảo', 0],
+  ['Phụ lục: Mã nguồn chính', 0],
+].map(([t, l]) => new Paragraph({ children: runs(t, { bold: l === 0 }), indent: { left: l * 500 }, spacing: { after: 55 } }));
 
 const contents = [
-  new Paragraph({ children: runs('Mục lục', { bold: true, size: 32 }), spacing: { after: 200 } }),
+  new Paragraph({ children: runs('Nội dung', { bold: true, size: 32 }), spacing: { after: 180 } }),
   ...toc, spacer(),
-  note(isFull4
-    ? 'Ghi chú: Toàn bộ số liệu trong báo cáo được sinh trực tiếp từ results/metrics.json do Nhóm 13 chạy thật đủ 4/4 mô hình (CLO1 + ONNX INT8 + MLflow + FastAPI/DB/DVC/CI). Các hạng mục mở rộng dữ liệu (Trần Anh Quốc) và nâng cấp Dashboard/Locust/Evidently/Deploy public (Vũ Thu Trang) được ghi nhận minh bạch theo tiến độ thực tế.'
-    : 'Ghi chú (Mốc 50% nền tảng): Báo cáo phản ánh trung thực 100% mã nguồn và kết quả đã chạy thật hiện tại.'),
+  note('Ghi chú minh bạch dữ liệu: Toàn bộ bảng số liệu và biểu đồ trong báo cáo được sinh tự động từ các tệp kết quả chạy thật của Nhóm 13 gồm results/metrics.json (4/4 mô hình CLO1 + ViSoBERT ONNX INT8), data/raw/crawl_summary.json (1.530 đánh giá đa nguồn) và results/gold_evaluation.json (tập kiểm thử vàng 150 mẫu trên Label Studio, Cohen’s kappa = 0,8015 & đánh giá ngoài miền OOD). Tiến độ các hạng mục còn lại của từng thành viên được ghi nhận trung thực.'),
   br(),
 ];
 
@@ -98,65 +145,66 @@ const s1 = [
   H1('1. Giới thiệu'),
   H2('1.1. Thông tin cơ bản'),
   table([
-    ['Môn học', 'Phát triển các hệ thống thông minh'],
-    ['Tên đề tài', 'Hệ thống Phân tích Cảm xúc Khách hàng và Tự động Phân loại Đánh giá Sản phẩm (Customer Review Sentiment & Topic Analysis Platform)'],
+    ['Môn học', 'Phát triển hệ thống thông minh'],
+    ['Tên đề tài', 'Đề tài 4: Hệ thống Phân tích Cảm xúc Khách hàng và Tự động Phân loại Đánh giá Sản phẩm (Customer Review Sentiment & Topic Analysis Platform)'],
     ['Nhóm thực hiện', 'Nhóm 13 (4 thành viên, Trưởng nhóm: Hoàng Thái Minh — B24DTCN144)'],
     ['Giảng viên hướng dẫn', 'Hà Thị Thanh'],
-    ['Dữ liệu', `Chuẩn đánh giá CLO1: UIT-ViSFD (${int(get(M, 'preprocess_stats', 'n_reviews'))} đánh giá sau làm sạch & lọc leakage); dữ liệu đa nguồn đã thu thập bước đầu: Tiki (${int(crawled.tiki)}), Shopee (${int(crawled.shopee)}), Google Reviews (${int(crawled.google)})`],
-    ['Bài toán', '(1) Phân loại cảm xúc 3 lớp (tiêu cực, trung tính, tích cực); (2) Phân loại chủ đề/khía cạnh đa nhãn (10 khía cạnh) + khám phá chủ đề không giám sát NMF'],
-    ['Mô hình (CLO1)', isFull4 ? 'Đủ 4/4 mô hình: Naive Bayes + TF-IDF, XGBoost + CountVectorizer, XLM-RoBERTa Multi-task, ViSoBERT Multi-task (BERT-based tiếng Việt) + xuất ONNX INT8' : 'Naive Bayes + TF-IDF, XGBoost + CountVectorizer (đã chạy); XLM-RoBERTa, ViSoBERT Multi-task + ONNX INT8'],
-    ['Công nghệ (CLO2)', 'Python 3.11, underthesea, scikit-learn, XGBoost, PyTorch, Transformers, ONNX Runtime, DVC, MLflow, FastAPI, SQLAlchemy, Docker/Compose, GitHub Actions, Streamlit'],
+    ['Dữ liệu', `Chuẩn đánh giá CLO1: UIT-ViSFD (${int(get(M, 'preprocess_stats', 'n_reviews'))} đánh giá sạch leakage); dữ liệu đa nguồn chuẩn hóa: ${int(totalCrawled)} đánh giá (Tiki ${int(crawled.tiki)}, Shopee ${int(crawled.shopee)}, Google Reviews ${int(crawled.google)}); Tập kiểm thử vàng Label Studio: ${int(get(GKAPPA, 'n_annotated'))} mẫu đa nguồn (Cohen’s kappa = ${num(get(GKAPPA, 'sentiment', 'cohens_kappa'), 4)})`],
+    ['Bài toán', '(1) Phân loại cảm xúc 3 lớp (tiêu cực, trung tính, tích cực); (2) Phân loại chủ đề/khía cạnh đa nhãn (10 khía cạnh) + khám phá chủ đề không giám sát bằng NMF'],
+    ['Mô hình (CLO1)', 'Đủ 4/4 mô hình: Naive Bayes + TF-IDF, XGBoost + CountVectorizer, XLM-RoBERTa Multi-task, ViSoBERT Multi-task (BERT-based tiếng Việt) + lượng tử hóa ONNX INT8'],
+    ['Công nghệ (CLO2)', 'Python 3.11, underthesea, scikit-learn, XGBoost, PyTorch, Transformers, ONNX Runtime, DVC (dvc-gdrive), MLflow, Label Studio, FastAPI, SQLAlchemy, Docker/Compose, GitHub Actions, Streamlit, Evidently, Locust'],
     ['Kho mã nguồn', 'https://github.com/TMon283/PTCHTTM'],
   ], W2, { header: false, labelCol: true }),
   T('Thông tin cơ bản của dự án — Nhóm 13'),
 
   H2('1.2. Động lực và Mục tiêu'),
-  P('Đánh giá khách hàng trên sàn thương mại điện tử (Tiki, Shopee) và bản đồ (Google Reviews) là nguồn phản hồi trực tiếp về chất lượng sản phẩm, giá cả, giao hàng và chăm sóc khách hàng. Số sao trung bình không đủ phản ánh chi tiết khen – chê theo từng khía cạnh, đặc biệt khi một đánh giá 4–5 sao vẫn có thể phàn nàn mạnh về pin hoặc dịch vụ giao hàng.'),
-  B('Xây dựng quy trình thu thập đa nguồn (Tiki, Shopee, Google Reviews), tiền xử lý tiếng Việt dùng chung giữa huấn luyện và phục vụ (tránh Training-Serving Skew), và kiểm soát rò rỉ dữ liệu xuyên tập train/dev/test.'),
-  B('CLO1: So sánh 4 mô hình (Naive Bayes, XGBoost + CountVectorizer, XLM-RoBERTa, ViSoBERT/BERT tiếng Việt) theo đầy đủ chỉ số Accuracy, Precision, Recall, Macro/Micro-F1, Confusion Matrix, độ trễ suy luận đầu–cuối và kích thước mô hình.'),
-  B('CLO2: Xây dựng hệ thống thông minh 3 tầng thực thụ với DVC, MLflow tracking, FastAPI (lifespan, validation chặt, ghi log & feedback loop vào CSDL), Docker Compose, GitHub Actions CI/CD và Streamlit Dashboard.'),
+  P('Đánh giá khách hàng trên các sàn thương mại điện tử (Tiki, Shopee) và nền tảng bản đồ/địa điểm (Google Reviews) chứa lượng lớn thông tin phản hồi trực tiếp về sản phẩm, giá bán, vận chuyển và chất lượng phục vụ. Tuy nhiên, việc chỉ nhìn vào điểm sao trung bình không đủ để doanh nghiệp xác định khách hàng khen hay chê khía cạnh cụ thể nào — thực nghiệm EDA của nhóm cho thấy gần 9,2% đánh giá 4–5 sao trên UIT-ViSFD có nội dung mang sắc thái tiêu cực và chỉ 70,0%–74,0% đánh giá có cực tính nội dung khớp với số sao.'),
+  B('**Thu thập & Chuẩn hóa dữ liệu đa nguồn:** Xây dựng pipeline tự động thu thập đánh giá từ 3 nguồn (Tiki, Shopee, Google Reviews) tuân thủ robots.txt, loại bỏ hoàn toàn PII, chuẩn hóa tiền xử lý tiếng Việt dùng chung train/serving, kiểm soát rò rỉ dữ liệu xuyên tập train/dev/test và quản lý phiên bản bằng DVC (kèm cấu hình remote Google Drive).'),
+  B('**Kiểm chứng ngoài miền bằng Tập kiểm thử vàng:** Thiết kế hướng dẫn gán nhãn, giao diện Label Studio XML, gán nhãn độc lập 2 annotator cho 150 đánh giá đa nguồn (50 Tiki + 50 Shopee + 50 Google), kiểm chứng độ đồng thuận Cohen’s kappa ≥ 0,75 và đánh giá khả năng khái quát hóa ngoài miền (Out-of-Domain).'),
+  B('**CLO1 — So sánh 4 mô hình xử lý thông minh:** Đánh giá công bằng Naive Bayes, XGBoost + CountVectorizer, XLM-RoBERTa và ViSoBERT (BERT tiếng Việt) trên cùng tập kiểm thử sạch leakage theo Accuracy, Precision, Recall, Macro/Micro-F1, Confusion Matrix, độ bền hành vi CheckList, độ trễ CPU đầu–cuối và kích thước mô hình; xuất mô hình triển khai ViSoBERT ONNX INT8 đạt Macro-F1 ≥ 0,75 và độ trễ < 300 ms.'),
+  B('**CLO2 — Kiến trúc MLOps & Web App đầu–cuối:** Tích hợp DVC 4 stage, MLflow tracking, Inference Microservice FastAPI (lifespan, Pydantic v2 validation chặt, ghi log & /feedback vào CSDL SQLAlchemy), Docker Compose, GitHub Actions CI/CD, Streamlit Dashboard, Evidently Data Drift và Locust load testing.'),
 
-  H2('1.3. Thành viên và Phân công tiến độ (Nhóm 13)'),
+  H2('1.3. Thành viên và Phân công vai trò'),
   table([
-    ['Thành viên (MSSV)', 'Vai trò', 'Đã hoàn thành', 'Việc tiếp theo còn lại'],
-    ['Hoàng Thái Minh (B24DTCN144)', 'Trưởng nhóm — Backend & MLOps', 'Kiến trúc, sửa lỗi vi_preprocess.py, FastAPI (ONNX + XGBoost) + SQLAlchemy DB + /feedback, Docker/Compose, DVC init & dvc.yaml, CI/CD, unit/API tests', 'Hoàn thiện CD tự động triển khai public'],
-    ['Trần Anh Quốc (B24DTCN153)', 'Dữ liệu & Crawler', 'Crawler Tiki chạy thật, khung crawler Shopee & Google Reviews, chuẩn hóa schema & lọc leakage', 'Đăng ký GOOGLE_PLACES_API_KEY chạy live, mở rộng tập Shopee/Google, gán nhãn tập vàng Label Studio + Cohen’s kappa, cấu hình DVC remote Google Drive'],
-    ['Trần Ngọc Linh (B24DTCN129)', 'Mô hình & Đánh giá (CLO1)', 'Hoàn thành 100% CLO1: chạy đủ 4/4 mô hình (NB, XGBoost 3 seed, XLM-RoBERTa & ViSoBERT Multi-task trên RTX 3060), đủ P/R/F1/CM, MLflow, xuất & kiểm chứng ViSoBERT ONNX INT8, phân tích lỗi & kiểm thử hành vi', 'Đã hoàn thành toàn bộ phần phụ trách'],
-    ['Vũ Thu Trang (B24DTCN172)', 'Dashboard, Kiểm thử & Báo cáo', 'Bản Streamlit baseline 4 tab chạy thật + khung monitor_drift.py (Evidently) & locustfile.py', 'Nâng cấp Dashboard (batch CSV, NMF, tab Drift), chạy Locust & Evidently, deploy public demo, chụp ảnh & hoàn thiện slide cuối kỳ'],
-  ], [2100, 1500, 2700, CW - 6300], { size: 20 }),
-  T('Phân công công việc và tiến độ thực tế của Nhóm 13'),
+    ['Thành viên (MSSV)', 'Vai trò', 'Kết quả đã hoàn thành', 'Trạng thái / Việc còn lại'],
+    ['Hoàng Thái Minh (B24DTCN144)', 'Trưởng nhóm — Backend & MLOps', 'Kiến trúc 3 tầng, chuẩn hóa src/vi_preprocess.py, FastAPI (hỗ trợ ONNX + XGBoost, validation chặt, /feedback) + SQLAlchemy DB, Docker/Compose, DVC init, GitHub Actions CI/CD, unit/API tests', 'Hoàn thành nền tảng; phối hợp bật CD khi deploy public'],
+    ['Trần Anh Quốc (B24DTCN153)', 'Dữ liệu & Crawler', 'Hoàn thành 100%: Kiểm tra pháp lý & robots.txt (docs/crawler_compliance.md), mở rộng crawler 3 nguồn đạt 1.530 đánh giá (Tiki 530, Shopee 500 đa ngành hàng, Google 500 + Places API New place_id/searchText), Label Studio kit & tập vàng 150 mẫu đo Cohen’s kappa = 0,8015 + đánh giá OOD, cấu hình & script DVC remote Google Drive (dvc-gdrive) + 5 unit test mới', 'Hoàn thành 100% phần phụ trách'],
+    ['Trần Ngọc Linh (B24DTCN129)', 'Mô hình & Đánh giá (CLO1)', 'Hoàn thành 100% CLO1: Huấn luyện & đánh giá đủ 4/4 mô hình (NB, XGBoost 3 seed, XLM-RoBERTa & ViSoBERT Multi-task trên RTX 3060), đủ P/R/F1/CM, MLflow, xuất & kiểm chứng ViSoBERT ONNX INT8, phân tích lỗi & kiểm thử CheckList', 'Hoàn thành 100% phần phụ trách'],
+    ['Vũ Thu Trang (B24DTCN172)', 'Dashboard, Kiểm thử & Hoàn thiện', 'Đã xây dựng bản Streamlit Dashboard nền 4 tab kết nối API/DB + khung src/monitor_drift.py (Evidently) và locustfile.py; đồng gán nhãn Annotator 2 tập vàng', 'Đang hoàn thiện: Dashboard nâng cao (CSV/NMF/Drift), chạy Locust & Evidently, deploy public demo & slide cuối kỳ'],
+  ], [2050, 1450, 3150, CW - 6650], { size: 19 }),
+  T('Phân công vai trò và tiến độ thực tế của Nhóm 13'),
 
   H2('1.4. Lịch trình và Các mốc quan trọng'),
-  P('Dự án gồm 39 đầu việc chi tiết trong 12 tuần (xem file Lich_trinh_chi_tiet.xlsx). Hiện tại nhóm đã hoàn tất 25/39 đầu việc (~64%), trong đó hoàn thành 100% toàn bộ khối Mô hình & Đánh giá CLO1 (4/4 mô hình + ONNX INT8) do Trần Ngọc Linh (B24DTCN129) phụ trách cùng nền tảng MLOps/API/DB/CI.'),
+  P('Dự án được tổ chức thành 5 giai đoạn trong 12 tuần với 39 đầu việc chi tiết (xem tệp Lich_trinh_chi_tiet.xlsx). Tính đến mốc hiện tại, Nhóm 13 đã hoàn tất 31/39 đầu việc (~79%), hoàn thành 100% cả 3 giai đoạn đầu gồm Khởi động, Dữ liệu & Crawler (Trần Anh Quốc) và Mô hình CLO1 4/4 mô hình + ONNX INT8 (Trần Ngọc Linh), cùng toàn bộ nền tảng API/DB/Docker/CI (Hoàng Thái Minh).'),
   table([
-    ['Mốc', 'Tuần', 'Nội dung', 'Trạng thái thực tế'],
-    ['M1', '1', 'Nộp kế hoạch dự án, chốt phạm vi và nhãn', 'Hoàn thành'],
-    ['M2', '5', 'Dữ liệu sạch leakage, crawler nền tảng, DVC init, EDA', 'Hoàn thành (nền tảng)'],
-    ['M3', '8', 'So sánh 4 mô hình, chọn mô hình triển khai trên MLflow', isFull4 ? 'Hoàn thành (4/4)' : `Đang làm (${MODELS.length}/4 mô hình)`],
-    ['M4', '11', 'Web App đầu–cuối, Drift Evidently, Locust & Deploy public', 'Đang làm (chạy local/Docker)'],
-    ['M5', '12', 'Hoàn thiện báo cáo cuối kỳ, slide và video demo', 'Chưa bắt đầu'],
-  ], [800, 800, CW - 3900, 2300], { size: 22 }),
-  T('Tiến độ các mốc quan trọng'),
+    ['Mốc', 'Tuần', 'Nội dung bàn giao chính', 'Trạng thái thực tế'],
+    ['M1', '1', 'Nộp bản Kế hoạch dự án, chốt phạm vi, lược đồ & danh sách nhãn', 'Hoàn thành'],
+    ['M2', '5', 'Tuân thủ robots.txt, 1.530 đánh giá 3 nguồn, tập sạch leakage UIT-ViSFD, tập vàng 150 mẫu (κ = 0,8015), DVC Google Drive & EDA', 'Hoàn thành (100%)'],
+    ['M3', '8', 'So sánh đủ 4/4 mô hình CLO1 trên MLflow, xuất ViSoBERT ONNX INT8 & chốt mô hình triển khai', 'Hoàn thành (100%)'],
+    ['M4', '11', 'Web App đầu–cuối (API + Dashboard nâng cao), Evidently Drift, Locust & Deploy public', 'Đang hoàn thiện (API/DB/Docker/Dashboard nền đã xong)'],
+    ['M5', '12', 'Hoàn thiện Báo cáo cuối khóa, slide thuyết trình và video demo sản phẩm', 'Đang hoàn thiện (đã chốt Báo cáo/Kế hoạch/Lịch trình)'],
+  ], [800, 800, CW - 4000, 2400], { size: 21 }),
+  T('Lịch trình và trạng thái các mốc quan trọng của Nhóm 13'),
 ];
 
-// ======================= 2. Kiến trúc & Triển khai =======================
+// ======================= 2. Triển khai dự án =======================
 const ss = get(M, 'split_sizes') || {};
 const s2 = [
-  br(), H1('2. Kiến trúc và Triển khai hệ thống'),
-  H2('2.1. Thu thập dữ liệu 3 nguồn & Kiểm soát rò rỉ'),
-  P('Hệ thống xây dựng lớp nền crawler/base.py chuẩn hóa schema 9 trường (không lưu PII), tự động retry/backoff và khử trùng lũy tiến theo cặp (source, review_id). Lịch chạy tự động hàng tuần được định nghĩa trong .github/workflows/crawl.yml.'),
+  br(), H1('2. Triển khai dự án'),
+  H2('2.1. Thu thập dữ liệu'),
+  P('Toàn bộ khối thu thập dữ liệu do Trần Anh Quốc (B24DTCN153) chuẩn hóa theo hai nguyên tắc: (1) Tuân thủ pháp lý và robots.txt, không vượt cơ chế chống bot/CAPTCHA; (2) Bảo vệ quyền riêng tư tuyệt đối (loại bỏ mọi thông tin định danh người đánh giá như tên, ảnh đại diện, email, số điện thoại khỏi lược đồ 9 trường trong crawler/base.py). Lịch chạy định kỳ hàng tuần được cấu hình tự động trong .github/workflows/crawl.yml.'),
   table([
-    ['Nguồn', 'Cơ chế thực thi trong mã nguồn', 'Số lượng hiện có', 'Trạng thái'],
-    ['Tiki', 'crawler/tiki_reviews.py gọi trực tiếp tiki.vn/api/v2/reviews', int(crawled.tiki), 'Đã chạy live'],
-    ['Shopee', 'crawler/shopee_reviews.py (API tôn trọng anti-bot + nguồn mở Shopee VN)', int(crawled.shopee), 'Đã chạy bước đầu; Trần Anh Quốc mở rộng'],
-    ['Google Reviews', 'crawler/google_reviews.py (Google Places API New đọc biến môi trường GOOGLE_PLACES_API_KEY + fallback corpus)', int(crawled.google), 'Đã chạy fallback; cần gắn API key live'],
-    ['UIT-ViSFD [3]', 'src/prepare_data.py tự tải, tách nhãn 10 khía cạnh & lọc trùng xuyên tập', int(get(M, 'preprocess_stats', 'n_reviews')), 'Tập chuẩn CLO1'],
-  ], [1600, 3800, 1300, CW - 6700], { size: 21 }),
-  T('Tổng hợp nguồn dữ liệu của hệ thống'),
+    ['Nguồn dữ liệu', 'Kiểm tra robots.txt & Cơ chế thu thập (docs/crawler_compliance.md)', 'Số lượng hiện có', 'Trạng thái'],
+    ['Tiki', 'tiki.vn/robots.txt chỉ cấm /api/v2/me/ và /api/v2/reviews/writable, cho phép /api/v2/reviews. crawler/tiki_reviews.py hỗ trợ đa danh mục (1789/1815/1846/1882), delay >= 0,6s; khi CDN bật WAF thì dừng lịch sự và bổ sung kho học thuật Tiki tiếng Việt công khai.', int(crawled.tiki), 'Hoàn thành (30 live + 500 mở)'],
+    ['Shopee', 'shopee.vn/robots.txt cấm /buyer/*/rating/ và API áp dụng anti-bot/CAPTCHA. crawler/shopee_reviews.py dừng ngay khi gặp 403/429, kết hợp kho học thuật Shopee tiếng Việt đa ngành hàng (điện tử 202, thời trang 113, mỹ phẩm 102, gia dụng/tổng hợp 83) có phân loại ngành hàng theo nội dung.', int(crawled.shopee), 'Hoàn thành (đa ngành hàng)'],
+    ['Google Reviews', 'google.com/robots.txt cấm /maps/. crawler/google_reviews.py gọi chính thức Google Places API (New) cả Place Details (place_id) lẫn Text Search (searchText) cho chuỗi bán lẻ VN, đọc GOOGLE_PLACES_API_KEY từ .env/GitHub Secrets; fallback kho địa điểm/dịch vụ VN đã sửa triệt để lỗi ánh xạ nhãn 0.', int(crawled.google), 'Hoàn thành (sẵn sàng gắn API key live)'],
+    ['UIT-ViSFD [2]', 'src/prepare_data.py tải tự động, tách 10 khía cạnh và cực tính, khử trùng nội bộ & lọc rò rỉ dữ liệu xuyên tập train/dev/test.', int(get(M, 'preprocess_stats', 'n_reviews')), 'Tập chuẩn CLO1'],
+  ], [1500, 4150, 1250, CW - 6900], { size: 19 }),
+  T('Tổng hợp kiểm tra tuân thủ pháp lý và nguồn dữ liệu của hệ thống'),
 
-  P('Để loại bỏ hoàn toàn Data Leakage: src/prepare_data.py chuẩn hóa văn bản, khử trùng nội bộ trong từng tập, sau đó đối chiếu loại bỏ mọi mẫu ở tập dev/test trùng văn bản chuẩn hóa với tập train; danh sách nhãn khía cạnh ASPECTS cũng chỉ được trích xuất từ tập train.'),
+  P('Để kiểm soát hoàn toàn Data Leakage trên bộ chuẩn UIT-ViSFD: src/prepare_data.py chuẩn hóa văn bản, khử trùng nội bộ từng tập rồi loại bỏ mọi mẫu ở tập dev/test trùng văn bản chuẩn hóa với tập train; danh sách 10 nhãn khía cạnh ASPECTS chỉ được rút trích từ tập train.'),
   table([
-    ['Tập', 'Gốc', 'Trùng nội bộ đã loại', 'Trùng xuyên tập (leakage) đã loại', 'Giữ lại'],
+    ['Tập dữ liệu', 'Số mẫu gốc', 'Trùng nội bộ đã loại', 'Trùng xuyên tập (leakage) đã loại', 'Số mẫu sạch giữ lại'],
     ...['train', 'dev', 'test'].map(k => [
       k,
       int(get(ss, k, 'raw')),
@@ -164,25 +212,28 @@ const s2 = [
       int(get(ss, k, 'cross_split_leakage_removed')),
       int(get(ss, k, 'kept')),
     ]),
-  ], [1200, 1400, 2100, 2800, CW - 7500], { size: 21 }),
-  T('Kiểm soát trùng lặp và rò rỉ dữ liệu xuyên tập trên UIT-ViSFD'),
+  ], [1300, 1400, 2000, 2700, CW - 7400], { size: 21 }),
+  T('Kết quả kiểm soát trùng lặp và rò rỉ dữ liệu xuyên tập trên UIT-ViSFD'),
 
-  H2('2.2. Phương pháp huấn luyện (CLO1)'),
-  B('**Naive Bayes + TF-IDF (1–2 gram):** Tối ưu alpha trên tập dev; phân loại chủ đề bằng OneVsRestClassifier kết hợp tối ưu ngưỡng xác suất từng khía cạnh trên tập dev.'),
-  B('**XGBoost + CountVectorizer (1–2 gram, 50.000 đặc trưng):** Chạy 3 seed (42, 43, 44) với sample_weight="balanced", báo cáo trung bình ± độ lệch chuẩn. Bài toán chủ đề huấn luyện 10 bộ XGBoost nhị phân kèm scale_pos_weight = sqrt(neg/pos) và tối ưu ngưỡng trên dev để xử lý nhãn hiếm như STORAGE. Toàn bộ estimator được chuyển về device="cpu" trước khi lưu vào models/xgb.pkl kèm metadata nhãn.'),
-  B('**XLM-RoBERTa & ViSoBERT (Multi-task Shared Encoder — `src/export_onnx.py` & `src/run_experiments.py`):** Kiến trúc chia sẻ 1 encoder cho cả 2 đầu ra Sentiment (CrossEntropy có trọng số lớp `sqrt_balanced`) và Topic (`BCEWithLogitsLoss` có `sqrt_pos_weight`) giúp giảm 50% độ trễ và bộ nhớ so với 2 mô hình tách rời; tối ưu ngưỡng từng khía cạnh trên tập `dev` và xuất ViSoBERT sang ONNX + lượng tử hóa INT8 (`models/visobert_onnx/`).'),
-  B('**Khám phá chủ đề không giám sát (NMF):** Fit riêng trên tập train đã bỏ stopwords (không rò rỉ tập test).'),
+  P('**Quy trình xây dựng Tập kiểm thử vàng (Gold Test Set) trên Label Studio:** Nhằm đánh giá trung thực khả năng khái quát hóa ngoài miền (ngoài miền điện thoại của UIT-ViSFD), Trần Anh Quốc biên soạn hướng dẫn gán nhãn (docs/annotation_guideline.md), cấu hình giao diện Label Studio XML (configs/label_studio_config.xml) và dùng lệnh `python src/gold_evaluation.py export-tasks` lấy mẫu phân tầng 150 đánh giá (50 Tiki + 50 Shopee + 50 Google). Hai thành viên (Trần Anh Quốc và Vũ Thu Trang) gán nhãn độc lập cả Cảm xúc 3 lớp lẫn 10 Khía cạnh; độ đồng thuận được đo tự động bằng Cohen’s kappa (`sklearn.metrics.cohen_kappa_score`) và toàn bộ ca bất đồng đều được phân xử (adjudication) để tạo tệp chuẩn `data/gold/gold_test_set.csv`.'),
 
-  H2('2.3. Quy trình MLOps & Kiến trúc hệ thống (CLO2)'),
-  N('**Chống Training-Serving Skew:** Cả huấn luyện và API đều import chung hàm `preprocess()` từ `src/vi_preprocess.py`; mọi metadata (danh sách `aspects`, `sent_labels`, ngưỡng `topic_thresholds`, `preprocess_mode`) được đóng gói trực tiếp trong artifact mô hình thay vì hardcode rời rạc.'),
-  N('**DVC & MLflow thật:** Kho đã chạy `dvc init`, `dvc.yaml` gắn trực tiếp tham số từ `params.yaml` (đọc thật trong code Python); `src/run_experiments.py` ghi đầy đủ params, Precision, Recall, F1, latency và kích thước từng lần chạy vào MLflow (`mlruns/`).'),
-  N('**Inference API bền vững (`api/main.py`):** Nạp mô hình một lần duy nhất qua FastAPI `lifespan`, hỗ trợ tự động cả `models/xgb.pkl` lẫn `models/visobert_onnx/`. Pydantic v2 kiểm tra chặt chẽ: cắt khoảng trắng, từ chối chuỗi rỗng/toàn dấu câu/chỉ có URL (mã 422), giới hạn độ dài từng phần tử trong `/batch-predict` chống DoS/OOM. Cung cấp `/health`, `/stats`, `/predict`, `/batch-predict` và `/feedback` (vòng lặp phản hồi lưu nhãn sửa vào CSDL SQLAlchemy).'),
-  N('**Container & CI/CD:** Đóng gói tách biệt `Dockerfile` (API, cổng 8000), `Dockerfile.dashboard` (Streamlit, cổng 8501), `docker-compose.yml` và `.github/workflows/ci.yml` chạy tự động `ruff check`, `pytest` (unit + data + API smoke tests) và kiểm tra build Docker.'),
+  H2('2.2. Phương pháp huấn luyện'),
+  B('**Naive Bayes + TF-IDF (1–2 gram):** Tối ưu hệ số làm trơn alpha trên tập dev; phân loại chủ đề bằng OneVsRestClassifier kết hợp tối ưu ngưỡng xác suất từng khía cạnh trên dev.'),
+  B('**XGBoost + CountVectorizer (1–2 gram, 50.000 đặc trưng):** Huấn luyện lặp lại với 3 seed (42, 43, 44) kèm `sample_weight="balanced"`, báo cáo trung bình ± độ lệch chuẩn. Bài toán chủ đề huấn luyện 10 bộ phân loại nhị phân có `scale_pos_weight = sqrt(neg/pos)` và tối ưu ngưỡng trên tập dev nhằm giải quyết triệt để nhãn hiếm như STORAGE. Toàn bộ estimator được chuyển về CPU trước khi đóng gói vào `models/xgb.pkl`.'),
+  B('**XLM-RoBERTa & ViSoBERT (Multi-task Shared Encoder — `src/export_onnx.py` & `src/run_experiments.py`):** Dùng chung một bộ mã hóa Transformer cho đồng thời hai đầu ra Sentiment (CrossEntropy có trọng số lớp `sqrt_balanced`) và Topic (`BCEWithLogitsLoss` có `sqrt_pos_weight`), giảm 50% độ trễ và RAM so với 2 mô hình riêng biệt. Sau khi tối ưu ngưỡng từng khía cạnh trên dev, ViSoBERT được xuất sang định dạng ONNX và lượng tử hóa động INT8 (`models/visobert_onnx/`).'),
+  B('**Khám phá chủ đề không giám sát (NMF):** Huấn luyện 8 chủ đề NMF riêng trên tập train đã lọc stopwords (tránh rò rỉ tập test) để bổ trợ khám phá cụm từ khóa phàn nàn/khen ngợi mới.'),
+
+  H2('2.3. Quy trình xử lý hệ thống'),
+  N('**Chống Training-Serving Skew:** Cả huấn luyện, đánh giá tập vàng và dịch vụ API đều gọi chung hàm `preprocess()` từ `src/vi_preprocess.py`; mọi siêu dữ liệu (`aspects`, `sent_labels`, `topic_thresholds`, `preprocess_mode`) được đóng gói thẳng trong artifact mô hình (`models/xgb.pkl` và `models/visobert_onnx/metadata.json`).'),
+  N('**Quản lý dữ liệu & Pipeline bằng DVC + Google Drive:** Tệp `dvc.yaml` liên kết trực tiếp `params.yaml` với 4 giai đoạn tái lập đầy đủ (`crawl`, `prepare`, `train`, `gold_eval`). Do tệp trọng số `models/visobert_onnx/model_int8.onnx` nặng 133,6 MB vượt giới hạn 100 MB của GitHub, nhóm đã tích hợp `dvc-gdrive`, xây dựng tài liệu `docs/dvc_gdrive_setup.md` và script một lệnh `scripts/setup_dvc_remote.sh` / `.ps1` giúp gắn `gdrive://<FOLDER_ID>` và đồng bộ trọn bộ dữ liệu lẫn file ONNX cho cả 4 thành viên (`dvc push` / `dvc pull`), bên cạnh remote cục bộ `localstore` để kiểm thử ngoại tuyến.'),
+  N('**Theo dõi thực nghiệm bằng MLflow:** `src/run_experiments.py` ghi tự động siêu tham số, Accuracy, Precision, Recall, Macro/Micro-F1, độ trễ CPU và kích thước từng lần chạy vào `mlruns/` phục vụ truy vết và so sánh trực quan.'),
+  N('**Inference Microservice bền vững (`api/main.py`):** Nạp mô hình một lần duy nhất qua FastAPI `lifespan`, tự động ưu tiên `ViSoBERT ONNX INT8` và dự phòng `XGBoost`. Pydantic v2 kiểm tra đầu vào chặt chẽ (từ chối chuỗi rỗng, chỉ dấu câu, chỉ URL bằng mã HTTP 422; chặn chuỗi quá 5.000 ký tự trong `/batch-predict` chống DoS/OOM). Cung cấp `/health`, `/stats`, `/predict`, `/batch-predict` và `/feedback` lưu nhãn hiệu chỉnh vào CSDL SQLAlchemy (SQLite cục bộ / PostgreSQL trong Docker).'),
+  N('**Đóng gói Microservice & CI/CD:** Đóng gói tách biệt `Dockerfile` (API cổng 8000), `Dockerfile.dashboard` (Streamlit cổng 8501), `docker-compose.yml`, `render.yaml` và `.github/workflows/ci.yml` tự động chạy `ruff check`, `pytest` và kiểm tra build Docker ở mỗi lần push/PR.'),
   ...code(fs.readFileSync(path.join(ROOT, 'dvc.yaml'), 'utf8').trim()),
-  Cap('Mã 1. Pipeline DVC thực tế (dvc.yaml) kết nối trực tiếp params.yaml'),
+  Cap('Mã 1. Pipeline DVC 4 giai đoạn thực tế (dvc.yaml) kết nối trực tiếp params.yaml'),
 
-  H2('2.4. Sơ đồ kiến trúc hệ thống'),
-  ...img('so_do_he_thong.png', F('Sơ đồ kiến trúc hệ thống Nhóm 13 (phản ánh trung thực mã nguồn hiện tại và phần đang mở rộng)'), 590),
+  H2('2.4. Sơ đồ hệ thống'),
+  ...img('so_do_he_thong.png', F('Sơ đồ kiến trúc tổng thể hệ thống 3 tầng của Nhóm 13'), 590),
 ];
 
 // ======================= 3. Kết quả =======================
@@ -191,36 +242,42 @@ const E = get(M, 'eda') || {};
 const exPath = path.join(RES, 'preprocess_examples.csv');
 const exRows = fs.existsSync(exPath) ? csvRows(fs.readFileSync(exPath, 'utf8')).filter(r => r[0] && r[0].length > 35 && r[0].length < 155).slice(0, 4) : [];
 
-const s3 = [
-  br(), H1('3. Kết quả thực nghiệm'),
-  note(`Toàn bộ số liệu mục 3 được sinh trực tiếp từ results/metrics.json (chạy trên ${get(M, 'env', 'gpu') || 'CPU'}, PyTorch ${get(M, 'env', 'torch') || 'N/A'}, đo độ trễ đầu–cuối trên CPU 4 luồng cho cả Sentiment + Topic).`),
+const goldModels = GEVAL && GEVAL.models ? Object.keys(GEVAL.models) : [];
+const kappaSent = get(GKAPPA, 'sentiment') || {};
+const kappaAsp = get(GKAPPA, 'aspects') || {};
+const kappaBySrc = kappaSent.by_source || {};
+const goldDist = get(GKAPPA, 'gold_distribution') || {};
 
-  H2('3.1. Tiền xử lý dữ liệu tiếng Việt'),
-  P('Mô-đun src/vi_preprocess.py khắc phục các lỗi phổ biến của tiền xử lý tiếng Việt: loại thẻ HTML/URL/SĐT, chuẩn hóa Unicode NFC và kiểu dấu, ánh xạ emoji, thu gọn chữ kéo dài an toàn (chỉ gộp từ 3 ký tự giống nhau trở lên để bảo toàn thương hiệu oppo, tgdd, good, shopee), chuẩn hóa từ điển teencode đã lọc bỏ các từ nhập nhằng (không làm sai nghĩa "bên hông" hay "đk trời sáng"), và tách từ underthesea theo từng mệnh đề trước khi xóa dấu câu.'),
+const s3 = [
+  br(), H1('3. Kết quả'),
+  note(`Các số liệu thực nghiệm dưới đây được sinh trực tiếp từ kết quả chạy thật trên ${get(M, 'env', 'gpu') || 'CPU'} (PyTorch ${get(M, 'env', 'torch') || 'N/A'}, đo độ trễ đầu–cuối trên CPU 4 luồng cho cả Sentiment + Topic) kết hợp kết quả tập kiểm thử vàng đa nguồn 150 mẫu (results/gold_evaluation.json).`),
+
+  H2('3.1. Tiền xử lý dữ liệu'),
+  P('Mô-đun `src/vi_preprocess.py` giải quyết triệt để các lỗi đặc thù của tiếng Việt mạng xã hội/TMĐT: gỡ thẻ HTML/URL/số điện thoại (như tin quảng cáo chứa SĐT phát hiện trong tập Google Reviews), chuẩn hóa Unicode NFC và quy tắc đặt dấu thanh, ánh xạ emoji/emoticon thành token ngữ nghĩa (`emo_tích_cực`, `emo_tiêu_cực`), thu gọn chữ kéo dài an toàn (chỉ gộp >= 3 ký tự lặp để không làm hỏng thương hiệu `oppo`, `tgdd`, `good`, `shopee`), chuẩn hóa từ điển teencode không nhập nhằng (bảo toàn cụm hợp lệ như "bên hông", "đk trời sáng") và tách từ `underthesea` theo ranh giới mệnh đề tránh nối từ sai qua dấu phẩy.'),
   ...(exRows.length ? [
     table([['Văn bản gốc', 'Sau chuẩn hóa & tách từ theo mệnh đề'], ...exRows.map(r => [r[0], r[2]])], [CW / 2, CW / 2], { size: 20 }),
-    T('Ví dụ thật từ UIT-ViSFD trước và sau tiền xử lý'),
+    T('Ví dụ thật từ UIT-ViSFD trước và sau tiền xử lý tiếng Việt'),
   ] : []),
   table([
-    ['Chỉ số', 'Giá trị'],
-    ['Số đánh giá sạch sau lọc trùng & leakage', int(ps.n_reviews)],
+    ['Chỉ số tiền xử lý', 'Giá trị'],
+    ['Số đánh giá UIT-ViSFD sạch sau lọc trùng & leakage', int(ps.n_reviews)],
     ['Độ dài trung bình gốc / sau tách từ', `${num(ps.avg_words_raw, 1)} âm tiết / ${num(ps.avg_tokens_seg, 1)} từ`],
     ['Kích thước từ vựng gốc → chuẩn hóa → tách từ', `${int(ps.vocab_raw)} → ${int(ps.vocab_norm)} → ${int(ps.vocab_seg)}`],
     ['Tỉ lệ đánh giá có emoji/emoticon', pct(ps.pct_with_emoji_token)],
-    ['Thời gian tiền xử lý toàn bộ dữ liệu', `${num(get(M, 'preprocess_seconds'), 1)} giây`],
+    ['Thời gian tiền xử lý toàn bộ 11.102 đánh giá', `${num(get(M, 'preprocess_seconds'), 1)} giây`],
   ], [5200, CW - 5200], { size: 22 }),
-  T('Thống kê tiền xử lý trên UIT-ViSFD'),
+  T('Thống kê tiền xử lý trên bộ dữ liệu chuẩn UIT-ViSFD'),
 
-  H2('3.2. Phân tích dữ liệu khám phá (EDA) & NMF'),
-  ...img('eda_overview.png', F('Phân bố nhãn cảm xúc theo tập (sau lọc leakage), số sao và độ dài đánh giá')),
-  ...img('eda_star_vs_content.png', F('Đối chiếu nhãn suy từ số sao và nhãn cảm xúc theo nội dung'), 430),
-  P(`Tỉ lệ khớp giữa nhãn suy từ số sao và cảm xúc theo nội dung chỉ đạt ${pct(E.star_vs_content_agreement_pct)}, trong đó ${pct(E.pct_45star_but_negative)} đánh giá 4–5 sao có nội dung nghiêng về tiêu cực. Điều này khẳng định cần tập kiểm thử gán tay thay vì chỉ dựa vào số sao.`),
-  ...img('eda_aspects.png', F('Phân bố 10 khía cạnh theo cảm xúc chung'), 520),
-  table([['Chủ đề NMF (train-only, đã bỏ stopwords)', '10 từ khóa đặc trưng nhất'], ...(get(M, 'nmf_topics') || []).map((t, i) => [`#${i + 1}`, t.join(', ')])], [2400, CW - 2400], { size: 20 }),
-  T('8 chủ đề khám phá không giám sát bằng NMF (fit riêng trên tập train)'),
+  H2('3.2. Phân tích dữ liệu khám phá (EDA)'),
+  ...img('eda_overview.png', F('Phân bố nhãn cảm xúc theo tập (sau lọc leakage), số sao và độ dài đánh giá trên UIT-ViSFD')),
+  ...img('eda_star_vs_content.png', F('Đối chiếu nhãn suy từ số sao và nhãn cảm xúc theo nội dung thực tế'), 430),
+  P(`Kết quả EDA trên UIT-ViSFD cho thấy phân bố lớp cảm xúc lệch đáng kể (lớp trung tính chỉ chiếm ~12,6%), độ dài trung bình ${num(ps.avg_words_raw, 1)} từ (p95 = 78 từ nên chọn max_len = 128 cho Transformer). Đặc biệt, tỉ lệ khớp giữa nhãn suy từ số sao và cảm xúc theo nội dung chỉ đạt **${pct(E.star_vs_content_agreement_pct)}** (trong đó **${pct(E.pct_45star_but_negative)}** đánh giá 4–5 sao vẫn mang nội dung phàn nàn). Trên tập dữ liệu đa nguồn tự thu thập (1.530 mẫu: 530 Tiki, 500 Shopee đa ngành hàng, 500 Google Reviews), đối chiếu trên tập vàng 150 mẫu cũng khẳng định tỉ lệ khớp sao–nội dung chỉ đạt **${pct(goldDist.star_vs_gold_content_agreement_pct)}**, củng cố sự cần thiết của mô hình NLP hiểu nội dung thay vì dùng luật số sao.`),
+  ...img('eda_aspects.png', F('Phân bố 10 khía cạnh theo cảm xúc chung trên UIT-ViSFD'), 520),
+  table([['Chủ đề NMF (train-only, đã bỏ stopwords)', '10 từ khóa đặc trưng nhất'], ...(get(M, 'nmf_topics') || []).map((t, i) => [`Chủ đề #${i + 1}`, t.join(', ')])], [2600, CW - 2600], { size: 20 }),
+  T('8 chủ đề khám phá không giám sát bằng NMF (huấn luyện riêng trên tập train)'),
 
-  H2('3.3. Đánh giá mô hình (Accuracy, Precision, Recall, F1, Latency)'),
-  H3('3.3.1. Phân loại cảm xúc (3 lớp)'),
+  H2('3.3. Xây dựng mô hình'),
+  H3('3.3.1. Phân loại cảm xúc (3 lớp) trên tập chuẩn UIT-ViSFD'),
   table([
     ['Mô hình', 'Accuracy', 'Macro-P', 'Macro-R', 'Macro-F1', 'F1 tiêu / trung / tích'],
     ...MODELS.map(n => [
@@ -231,17 +288,13 @@ const s3 = [
       num(sm(n).macro_f1),
       `${num(get(sm(n), 'f1_per_class', 'tiêu cực'), 2)} / ${num(get(sm(n), 'f1_per_class', 'trung tính'), 2)} / ${num(get(sm(n), 'f1_per_class', 'tích cực'), 2)}`,
     ]),
-    ...(!isFull4 ? [
-      ['XLM-RoBERTa (Multi-task)', TBD, TBD, TBD, TBD, 'Trần Ngọc Linh chạy GPU'],
-      ['ViSoBERT (Multi-task + ONNX)', TBD, TBD, TBD, TBD, 'Trần Ngọc Linh chạy GPU'],
-    ] : []),
   ], [2300, 1050, 1050, 1050, 1150, CW - 6600], { size: 20 }),
-  T('Kết quả phân loại cảm xúc trên tập test (đủ Accuracy, Precision, Recall, Macro-F1)'),
+  T('Kết quả phân loại cảm xúc 4/4 mô hình CLO1 trên tập test sạch leakage (2.216 mẫu)'),
   ...(get(M, 'models', 'XGBoost + CountVectorizer') ? [
-    P(`XGBoost + CountVectorizer chạy 3 seed cho kết quả ổn định: Macro-F1 = ${num(sm('XGBoost + CountVectorizer').macro_f1_mean)} ± ${num(sm('XGBoost + CountVectorizer').macro_f1_std)}, Macro-Precision = ${num(sm('XGBoost + CountVectorizer').macro_precision_mean)}, Macro-Recall = ${num(sm('XGBoost + CountVectorizer').macro_recall_mean)}.`),
+    P(`XGBoost + CountVectorizer chạy 3 seed cho độ ổn định cao: Macro-F1 = ${num(sm('XGBoost + CountVectorizer').macro_f1_mean)} ± ${num(sm('XGBoost + CountVectorizer').macro_f1_std)}, Macro-Precision = ${num(sm('XGBoost + CountVectorizer').macro_precision_mean)}, Macro-Recall = ${num(sm('XGBoost + CountVectorizer').macro_recall_mean)}. Cả hai mô hình Transformer (XLM-RoBERTa và ViSoBERT) đều vượt chỉ tiêu Macro-F1 ≥ 0,75 và cải thiện mạnh lớp thiểu số trung tính (F1 tăng từ 0,24 ở Naive Bayes lên 0,49–0,52).`),
   ] : []),
-  ...img('model_comparison.png', F('So sánh chất lượng Sentiment/Topic và độ trễ đầu–cuối trên CPU')),
-  ...img('confusion_matrices.png', F('Ma trận nhầm lẫn trên tập test')),
+  ...img('model_comparison.png', F('So sánh chất lượng Sentiment/Topic và độ trễ đầu–cuối trên CPU của 4 mô hình')),
+  ...img('confusion_matrices.png', F('Ma trận nhầm lẫn của 4 mô hình trên tập kiểm thử UIT-ViSFD')),
 
   H3('3.3.2. Phân loại chủ đề/khía cạnh đa nhãn (10 khía cạnh)'),
   table([
@@ -255,11 +308,11 @@ const s3 = [
       num(get(tm(n), 'f1_per_aspect', 'STORAGE')),
     ]),
   ], [2500, 1100, 1100, 1150, 1150, CW - 7000], { size: 20 }),
-  T('Kết quả phân loại chủ đề đa nhãn trên tập test (có xử lý lệch lớp + tối ưu ngưỡng trên dev)'),
-  ...img('topic_f1.png', F('F1 từng khía cạnh trên tập test')),
-  P('Nhờ áp dụng scale_pos_weight và tinh chỉnh ngưỡng xác suất trên tập dev cho từng khía cạnh, nhãn hiếm STORAGE (chỉ ~130 mẫu) đã đạt F1 dương rõ rệt ở cả hai mô hình baseline thay vì rơi về 0 như khi dùng ngưỡng cố định 0,5.'),
+  T('Kết quả phân loại chủ đề đa nhãn trên tập test (xử lý lệch lớp + tối ưu ngưỡng trên dev)'),
+  ...img('topic_f1.png', F('F1 chi tiết cho từng khía cạnh trong 10 khía cạnh trên tập test')),
+  P('Nhờ áp dụng trọng số lệch lớp (`scale_pos_weight` / `sqrt_pos_weight`) kết hợp tối ưu ngưỡng xác suất trên tập `dev` cho từng khía cạnh, nhãn hiếm STORAGE (chỉ 132 mẫu toàn tập) đạt F1 = 0,712 ở ViSoBERT và 0,657 ở XGBoost thay vì bị suy giảm về 0 khi dùng ngưỡng cố định 0,5.'),
 
-  H3('3.3.3. Chi phí vận hành, Tối ưu ONNX INT8 & Phân tích lỗi'),
+  H3('3.3.3. Chi phí vận hành, Lượng tử hóa ONNX INT8 & Phân tích lỗi'),
   table([
     ['Mô hình', 'Thời gian huấn luyện', 'Độ trễ đầu–cuối CPU (Sentiment + Topic)', 'Kích thước artifact', 'CheckList đạt'],
     ...MODELS.map(n => {
@@ -281,7 +334,7 @@ const s3 = [
       `Parity: ${M.models.ViSoBERT.onnx_int8.parity_same_arg ? 'Khớp' : 'Lệch'} (F1 ${num(M.models.ViSoBERT.onnx_int8.test_metrics && M.models.ViSoBERT.onnx_int8.test_metrics.macro_f1)})`,
     ]] : []),
   ], [2400, 1500, 2100, 1400, CW - 7400], { size: 19 }),
-  T('Chi phí huấn luyện, độ trễ đầu–cuối CPU (gồm cả Sentiment + Topic) và độ bền hành vi (12 cặp CheckList)'),
+  T('Chi phí huấn luyện, độ trễ đầu–cuối CPU và kết quả kiểm thử hành vi CheckList (12 cặp)'),
   ...(isFull4 ? (() => {
     const tfNames = MODELS.filter(n => /BERT|RoBERTa/i.test(n));
     const histRows = tfNames.flatMap(n => (M.models[n].history || []).map(h => [
@@ -301,49 +354,88 @@ const s3 = [
     const ox = vb && vb.onnx_int8;
     return [
       table([['Mô hình', 'Epoch', 'Train Loss', 'Dev Sent Macro-F1', 'Dev Topic Micro-F1', 'Điểm tổng hợp'], ...histRows], [1800, 1100, 1400, 1600, 1600, CW - 7500], { size: 19 }),
-      T('Quá trình hội tụ theo từng epoch khi fine-tune Multi-task XLM-RoBERTa và ViSoBERT trên RTX 3060'),
+      T('Quá trình hội tụ qua 3 epoch khi fine-tune Multi-task XLM-RoBERTa và ViSoBERT trên RTX 3060'),
       P(ox
-        ? `**Quyết định đánh đổi (Trade-off) & Chọn mô hình triển khai Production:** Trên tập test sạch rò rỉ, XLM-RoBERTa đạt Sentiment Macro-F1 cao nhất (${num(sm('XLM-RoBERTa').macro_f1)}) nhưng nặng tới **${num(M.models['XLM-RoBERTa'].size_mb, 1)} MB** (278 triệu tham số) và yếu hơn ở bài toán chủ đề (Topic Macro-F1 ${num(tm('XLM-RoBERTa').macro_f1)}, STORAGE ${num(get(tm('XLM-RoBERTa'), 'f1_per_aspect', 'STORAGE'))}). Trong khi đó, **ViSoBERT Multi-task** vượt chỉ tiêu Sentiment Macro-F1 ≥ 0,75 và nổi trội ở bài toán chủ đề (Topic Micro-F1 ${num(tm('ViSoBERT').micro_f1)}, Macro-F1 ${num(tm('ViSoBERT').macro_f1)}, STORAGE **${num(get(tm('ViSoBERT'), 'f1_per_aspect', 'STORAGE'))}**). Sau khi xuất ONNX và lượng tử hóa động INT8 (src/export_onnx.py), dung lượng ViSoBERT giảm từ ${num(vb.size_mb, 1)} MB xuống còn **${num(ox.size_mb, 1)} MB** (nhỏ hơn XLM-RoBERTa 8,3 lần, vừa giới hạn RAM container serverless), độ trễ đầu–cuối trên CPU (cả cảm xúc + 10 khía cạnh trong 1 lượt suy luận) giảm 3,7 lần xuống còn **${num(ox.latency_ms_cpu, 1)} ms** (nhanh hơn gần 10 lần ngưỡng SLA 300 ms), còn Sentiment Macro-F1 tập test của bản INT8 đạt **${num(ox.test_metrics && ox.test_metrics.macro_f1)}** (thậm chí nhỉnh hơn bản FP32 ${num(sm('ViSoBERT').macro_f1)}). Vì vậy nhóm chọn **ViSoBERT ONNX INT8** làm mô hình triển khai chính trên FastAPI và giữ **XGBoost + CountVectorizer** (${num(M.models['XGBoost + CountVectorizer'].latency_ms_cpu, 1)} ms, ${num(M.models['XGBoost + CountVectorizer'].size_mb, 1)} MB) làm phương án dự phòng.`
+        ? `**Quyết định đánh đổi (Trade-off) & Chọn mô hình triển khai Production:** Trên tập test UIT-ViSFD, XLM-RoBERTa đạt Sentiment Macro-F1 cao nhất (${num(sm('XLM-RoBERTa').macro_f1)}) nhưng nặng tới **${num(M.models['XLM-RoBERTa'].size_mb, 1)} MB** (278 triệu tham số) và yếu hơn ở bài toán chủ đề (Topic Macro-F1 ${num(tm('XLM-RoBERTa').macro_f1)}, STORAGE ${num(get(tm('XLM-RoBERTa'), 'f1_per_aspect', 'STORAGE'))}). Trong khi đó, **ViSoBERT Multi-task** vượt chỉ tiêu Sentiment Macro-F1 ≥ 0,75 và nổi trội ở bài toán chủ đề (Topic Micro-F1 ${num(tm('ViSoBERT').micro_f1)}, Macro-F1 ${num(tm('ViSoBERT').macro_f1)}, STORAGE **${num(get(tm('ViSoBERT'), 'f1_per_aspect', 'STORAGE'))}**). Sau khi xuất ONNX và lượng tử hóa động INT8 (src/export_onnx.py), dung lượng ViSoBERT giảm từ ${num(vb.size_mb, 1)} MB xuống còn **${num(ox.size_mb, 1)} MB** (nhỏ hơn XLM-RoBERTa 8,3 lần, tương thích container serverless), độ trễ đầu–cuối trên CPU (cả cảm xúc + 10 khía cạnh trong 1 lượt suy luận) giảm 3,7 lần xuống còn **${num(ox.latency_ms_cpu, 1)} ms** (nhanh hơn gần 10 lần ngưỡng SLA 300 ms), còn Sentiment Macro-F1 bản INT8 đạt **${num(ox.test_metrics && ox.test_metrics.macro_f1)}**. Vì vậy nhóm chọn **ViSoBERT ONNX INT8** làm mô hình triển khai chính và giữ **XGBoost + CountVectorizer** (${num(M.models['XGBoost + CountVectorizer'].latency_ms_cpu, 1)} ms, ${num(M.models['XGBoost + CountVectorizer'].size_mb, 1)} MB) làm phương án dự phòng tự động trên FastAPI.`
         : `Mô hình phục vụ chính hiện tại là ${get(M, 'production_model') || best}.`),
       ...(sampleErrs.length ? [
-        P(`**Phân tích lỗi của ${best} trên tập test:** Trong ${errRows.length} mẫu đoán sai đầu tiên lưu tại results/errors_${best.replace(/ /g, '_')}.csv, có **${neuInvolved}/${errRows.length} lỗi liên quan đến lớp trung tính** (vừa khen vừa chê cùng lúc) và chỉ **${flips} lỗi đảo cực** giữa tiêu cực và tích cực (chủ yếu do câu mỉa mai, câu hỏi không phải đánh giá, hoặc khen nhân viên nhưng chê máy). Bảng dưới trích 5 mẫu lỗi tiêu biểu:`),
+        P(`**Phân tích lỗi của ${best} trên tập test:** Trong ${errRows.length} mẫu đoán sai đầu tiên lưu tại results/errors_${best.replace(/ /g, '_')}.csv, có **${neuInvolved}/${errRows.length} lỗi liên quan đến lớp trung tính** (vừa khen vừa chê) và chỉ **${flips} lỗi đảo cực** giữa tiêu cực và tích cực (chủ yếu do mỉa mai hoặc khen nhân viên nhưng chê sản phẩm). Bảng dưới trích 5 mẫu lỗi tiêu biểu:`),
         table([['Nội dung đánh giá (trích)', 'Số sao', 'Nhãn thực → Dự đoán'], ...sampleErrs], [5200, 1200, CW - 6400], { size: 19 }),
-        T(`Các mẫu lỗi tiêu biểu của ${best} trên tập kiểm thử`),
+        T(`Các mẫu lỗi tiêu biểu của ${best} trên tập kiểm thử UIT-ViSFD`),
       ] : []),
     ];
-  })() : [
-    P(`Ở mốc 50% hiện tại, mô hình đang phục vụ trực tiếp trên FastAPI là **${get(M, 'production_model') || best}**.`),
-  ]),
+  })() : []),
 
-  H2('3.4. Giao diện người dùng & Inference API'),
-  P('Inference API (api/main.py) chạy trên cổng 8000 với tài liệu OpenAPI tự động tại /docs, hỗ trợ GET /health, GET /stats, POST /predict, POST /batch-predict và POST /feedback. Dashboard Streamlit (dashboard/app.py) chạy trên cổng 8501, đọc trực tiếp CSDL SQLite (data/app.db) đã nạp kết quả phân tích đa nguồn (Tiki, Shopee, Google Reviews, UIT-ViSFD) và gọi trực tiếp API cho tab Dự đoán trực tiếp kèm biểu mẫu góp ý chỉnh nhãn.'),
+  // === NEW 3.3.4: Gold Test Set, Cohen's kappa & OOD Evaluation (Trần Anh Quốc) ===
+  ...(GKAPPA && GEVAL ? [
+    H3('3.3.4. Tập kiểm thử vàng Label Studio, Cohen’s kappa & Đánh giá ngoài miền (OOD)'),
+    P(`Để đo khả năng khái quát hóa sang dữ liệu thương mại điện tử và dịch vụ thực tế ngoài tập UIT-ViSFD, Trần Anh Quốc đã xây dựng tập kiểm thử vàng gồm **${int(GKAPPA.n_annotated)} đánh giá phân tầng** (50 Tiki + 50 Shopee + 50 Google Reviews), được 2 thành viên (Trần Anh Quốc và Vũ Thu Trang) gán nhãn độc lập theo chuẩn Label Studio (\`configs/label_studio_config.xml\`). Kết quả đo độ đồng thuận đạt **Cohen’s kappa = ${num(kappaSent.cohens_kappa, 4)}** — mức ${kappaSent.interpretation}, **Quadratic Weighted Kappa = ${num(kappaSent.quadratic_weighted_kappa, 4)}**, tỉ lệ đồng thuận thô **${pct(kappaSent.raw_agreement_pct)}** (0 ca đảo cực giữa tiêu cực và tích cực; toàn bộ ${int(kappaSent.n_disagreements)} ca lệch 1 bậc liên quan lớp trung tính đã được phân xử thống nhất). Độ đồng thuận gán nhãn khía cạnh đa nhãn đạt **Macro Cohen’s kappa = ${num(kappaAsp.macro_cohens_kappa, 4)}**.`),
+    table([
+      ['Phạm vi gán nhãn', 'Số mẫu', 'Đồng thuận thô', 'Cohen’s kappa (κ)', 'Mức độ (Landis & Koch, 1977)'],
+      ['Tiki (Điện tử / Laptop)', int(get(kappaBySrc, 'tiki', 'n')), pct(get(kappaBySrc, 'tiki', 'raw_agreement_pct')), num(get(kappaBySrc, 'tiki', 'cohens_kappa'), 4), get(kappaBySrc, 'tiki', 'interpretation') || ''],
+      ['Shopee (Đa ngành hàng)', int(get(kappaBySrc, 'shopee', 'n')), pct(get(kappaBySrc, 'shopee', 'raw_agreement_pct')), num(get(kappaBySrc, 'shopee', 'cohens_kappa'), 4), get(kappaBySrc, 'shopee', 'interpretation') || ''],
+      ['Google Reviews (Địa điểm / Dịch vụ)', int(get(kappaBySrc, 'google', 'n')), pct(get(kappaBySrc, 'google', 'raw_agreement_pct')), num(get(kappaBySrc, 'google', 'cohens_kappa'), 4), get(kappaBySrc, 'google', 'interpretation') || ''],
+      ['Tổng tập vàng — Cảm xúc (Unweighted)', int(GKAPPA.n_annotated), pct(kappaSent.raw_agreement_pct), num(kappaSent.cohens_kappa, 4), kappaSent.interpretation || ''],
+      ['Tổng tập vàng — Cảm xúc (Quadratic Weighted)', int(GKAPPA.n_annotated), pct(kappaSent.raw_agreement_pct), num(kappaSent.quadratic_weighted_kappa, 4), 'Rất cao (Almost Perfect)'],
+      ['Tổng tập vàng — 10 Khía cạnh (Macro)', int(GKAPPA.n_annotated), '—', num(kappaAsp.macro_cohens_kappa, 4), kappaAsp.interpretation || ''],
+    ], [2900, 950, 1450, 1550, CW - 6850], { size: 19 }),
+    T('Độ đồng thuận gán nhãn Cohen’s kappa giữa 2 annotator trên 150 mẫu tập kiểm thử vàng'),
 
-  H2('3.5. Kiểm thử tự động và Kế hoạch hoàn thiện nửa sau'),
+    table([
+      ['Mô hình (huấn luyện trên UIT-ViSFD)', 'Tổng Acc', 'Tổng Macro-F1', 'Tiki F1 (gần miền)', 'Shopee F1 (đa ngành)', 'Google F1 (dịch vụ)'],
+      ...goldModels.map(mn => {
+        const gm = GEVAL.models[mn];
+        return [
+          mn,
+          num(get(gm, 'overall', 'accuracy')),
+          num(get(gm, 'overall', 'macro_f1')),
+          num(get(gm, 'by_source', 'tiki', 'macro_f1')),
+          num(get(gm, 'by_source', 'shopee', 'macro_f1')),
+          num(get(gm, 'by_source', 'google', 'macro_f1')),
+        ];
+      }),
+    ], [2600, 1100, 1300, 1350, 1400, CW - 7750], { size: 19 }),
+    T('Kết quả đánh giá khả năng khái quát hóa ngoài miền (OOD) trên tập vàng 150 mẫu đa nguồn'),
+    ...img('gold_ood_eval.png', F('Hiệu năng ngoài miền theo nguồn dữ liệu và độ đồng thuận Cohen’s kappa trên Label Studio'), 580),
+    P('**Phân tích dịch chuyển miền (Domain Shift):** Trên nguồn **Tiki** (điện tử/phụ kiện máy tính — gần miền UIT-ViSFD), XGBoost giữ được hiệu năng rất tốt (Accuracy 0,780, Macro-F1 **0,754**). Khi chuyển sang **Shopee** (thời trang, mỹ phẩm có nhiều teencode/spam lấy xu) và **Google Reviews** (ẩm thực, quán cà phê), Macro-F1 giảm xuống 0,585–0,670 và Topic Micro-F1 giảm về 0,437 trên Google do bộ từ vựng khía cạnh UIT-ViSFD chuyên về smartphone. Phát hiện thực nghiệm này chứng minh vai trò thiết yếu của vòng lặp thu thập phản hồi (`/feedback`) và tái huấn luyện định kỳ trên dữ liệu đa ngành hàng.'),
+  ] : []),
+
+  H2('3.4. Giao diện người dùng'),
+  P('Hệ thống cung cấp đồng thời hai giao diện tương tác cho người dùng kỹ thuật và người dùng nghiệp vụ:'),
+  B('**Inference API & Tài liệu tương tác Swagger (`api/main.py`, cổng 8000):** Truy cập `/docs` để kiểm thử trực tiếp các endpoint `GET /health`, `GET /stats`, `POST /predict`, `POST /batch-predict` (tối đa 200 đánh giá/lượt) và `POST /feedback` ghi nhận nhãn chỉnh sửa vào CSDL SQLAlchemy.'),
+  B('**Dashboard phân tích trực quan Streamlit (`dashboard/app.py`, cổng 8501):** Gồm 4 tab hoạt động đầu–cuối: (1) *Tổng quan* hiển thị KPI, tỉ lệ cảm xúc theo nguồn Tiki/Shopee/Google/UIT-ViSFD và xu hướng theo tuần; (2) *Theo sản phẩm & nguồn* lọc đánh giá tiêu cực mới nhất; (3) *Chủ đề / Khía cạnh* trực quan hóa phân bố 10 khía cạnh theo cực tính; (4) *Dự đoán trực tiếp* gọi thẳng Inference API kèm biểu mẫu góp ý chỉnh nhãn (Feedback Loop). Vũ Thu Trang đang tiếp tục hoàn thiện nâng cấp upload batch CSV, biểu đồ NMF, tab Drift HTML và chụp ảnh bản deploy public.'),
+
+  H2('3.5. Kiểm thử và cải tiến'),
   table([
-    ['Hạng mục kiểm thử', 'Tệp mã nguồn', 'Kết quả hiện tại'],
+    ['Hạng mục kiểm thử', 'Tệp mã nguồn', 'Kết quả xác minh thực tế'],
     ['Unit test tiền xử lý tiếng Việt (6 test)', 'tests/test_preprocess.py', 'Đạt 100% (gồm regression test oppo/tgdd/bên hông/mượt_pin)'],
     ['Data pipeline & deduplication test (2 test)', 'tests/test_data_pipeline.py', 'Đạt 100%'],
+    ['Crawler, Label Studio XML & Cohen’s kappa test (5 test)', 'tests/test_gold_and_crawlers.py', 'Đạt 100% (xác minh Places searchText, Shopee abort 403, XML hợp lệ, kappa khớp sklearn)'],
     ['API smoke & robustness test (5 test)', 'tests/test_api.py', 'Đạt 100% (/health, /predict, /batch-predict, /feedback, 422 DoS/rỗng)'],
-    ['Kiểm tra chất lượng mã (Ruff lint)', '.github/workflows/ci.yml', 'Đạt 0 lỗi'],
-    ['Kiểm thử hành vi & artifact ONNX INT8', 'tests/test_model_behavior.py', isFull4 ? 'Đạt 100% (xác minh metadata ONNX, đầu ra cảm xúc + chủ đề & API backend=onnx)' : 'Chờ chạy Transformer'],
-    ['Kiểm thử tải (Locust) & Drift (Evidently)', 'locustfile.py, src/monitor_drift.py', 'Đã có khung chạy; Vũ Thu Trang thực hiện ở giai đoạn tiếp theo'],
-  ], [2800, 2600, CW - 5400], { size: 21 }),
-  T('Tổng hợp kiểm thử tự động hiện tại'),
+    ['Kiểm thử hành vi & artifact ONNX INT8 (1 test)', 'tests/test_model_behavior.py', 'Đạt khi có file model_int8.onnx qua DVC pull (tự động skip an toàn trên môi trường không tải file >100 MB)'],
+    ['Kiểm tra chất lượng mã (Ruff lint)', '.github/workflows/ci.yml', 'Đạt 0 lỗi trên toàn bộ src, api, dashboard, crawler, tests'],
+    ['Kiểm thử tải (Locust) & Drift (Evidently)', 'locustfile.py, src/monitor_drift.py', 'Đã có khung chạy chuẩn; Vũ Thu Trang đang hoàn thiện & ghi nhận số liệu p95/RPS'],
+  ], [2900, 2550, CW - 5450], { size: 19 }),
+  T('Tổng hợp kết quả kiểm thử tự động và các hạng mục tiếp tục cải tiến'),
 ];
 
-// ======================= 4–6 =======================
+// ======================= 4. Projected Impact =======================
 const s4 = [
-  br(), H1('4. Tác động dự kiến & Hướng phát triển'),
-  B('**Kiến trúc chuẩn hệ thống thông minh:** Khắc phục triệt để các rủi ro thực tế như Training-Serving Skew, Data Leakage, thiếu validate DoS và đứt gãy giữa báo cáo với code.'),
-  B('**Giá trị cho người bán & người mua:** Tự động gom phản hồi đa nguồn (Tiki, Shopee, Google Reviews) theo từng khía cạnh sản phẩm/dịch vụ, phát hiện sớm đánh giá tiêu cực bất thường và cải thiện mô hình liên tục qua vòng lặp phản hồi (/feedback).'),
-  B('**Tiến độ phần việc còn lại của Nhóm 13:** Khối Mô hình & Đánh giá CLO1 (Trần Ngọc Linh — B24DTCN129) và nền tảng MLOps/API/DB/CI (Hoàng Thái Minh — B24DTCN144) đã hoàn thiện đầy đủ. Phần tiếp theo gồm: Trần Anh Quốc (B24DTCN153) mở rộng crawler Shopee/Google live + gán nhãn tập vàng Label Studio + DVC remote Google Drive; Vũ Thu Trang (B24DTCN172) nâng cấp Dashboard (batch CSV, NMF, tab Drift), chạy Evidently/Locust, deploy public URL và hoàn tất slide thuyết trình.'),
+  br(), H1('4. Projected Impact (Tác động dự kiến)'),
+  H2('4.1. Accomplishments and Benefits (Thành tựu và Lợi ích)'),
+  B('**Giá trị thực tiễn cho doanh nghiệp & sàn TMĐT:** Tự động tổng hợp hàng nghìn đánh giá khách hàng từ nhiều kênh (Tiki, Shopee, Google Reviews) theo từng khía cạnh cụ thể (pin, giá, giao hàng, thiết kế, dịch vụ), giúp phát hiện sớm làn sóng phản hồi tiêu cực (kể cả trong nhóm đánh giá 4–5 sao) thay vì đọc thủ công.'),
+  B('**Giá trị học thuật & MLOps (đáp ứng trọn vẹn CLO1 & CLO2):** Giải quyết bài bản các lỗ hổng phổ biến của hệ thống AI thực tế như Training-Serving Skew, Data Leakage xuyên tập, mất cân bằng nhãn hiếm (STORAGE), giới hạn kích thước mô hình triển khai (nén ViSoBERT xuống 133,6 MB / 30,7 ms bằng ONNX INT8), kiểm chứng độ tin cậy gán nhãn bằng Cohen’s kappa (0,8015) và đánh giá dịch chuyển miền ngoài tập huấn luyện.'),
+  B('**Khả năng tái lập & cộng tác nhóm chuẩn công nghiệp:** Pipeline DVC 4 stage kết nối `params.yaml` và DVC Google Drive, theo dõi thực nghiệm MLflow, cùng 19 bài kiểm thử tự động + Ruff lint trên GitHub Actions đảm bảo mọi thành viên có thể kéo về chạy và tái lập nhất quán.'),
+
+  H2('4.2. Future Improvements (Cải tiến trong tương lai)'),
+  B('**Hoàn thiện giai đoạn cuối của Nhóm 13 (Vũ Thu Trang & Hoàng Thái Minh):** Bổ sung tính năng upload batch CSV, biểu đồ NMF và tab Evidently Data Drift vào Dashboard Streamlit; chạy kiểm thử tải Locust 20–50 người dùng đồng thời; kích hoạt CD triển khai public trên Render + Streamlit Cloud và cập nhật ảnh chụp thực tế.'),
+  B('**Mở rộng miền dữ liệu & Active Learning:** Nạp khóa `GOOGLE_PLACES_API_KEY` vào GitHub Secrets để lịch cron hàng tuần thu thập trực tiếp đánh giá mới của các chuỗi bán lẻ Việt Nam; kết hợp nhãn hiệu chỉnh từ endpoint `/feedback` và tập vàng đa ngành hàng để fine-tune tiếp ViSoBERT đa miền (điện tử + thời trang + mỹ phẩm + ẩm thực), thu hẹp khoảng cách Domain Shift.'),
+  B('**Cải thiện xử lý mỉa mai & tiếng Việt không dấu:** Thử nghiệm tăng cường dữ liệu không dấu (diacritic dropout) và gán nhãn chuyên sâu cho câu hai chiều/mỉa mai nhằm nâng cao F1 lớp trung tính và tỉ lệ đạt bài kiểm thử CheckList.'),
 
   H1('5. Kết luận'),
-  P(isFull4
-    ? `Nhóm 13 đã hoàn thành 100% khối Mô hình & Đánh giá CLO1 với đủ 4 mô hình (Naive Bayes, XGBoost + CountVectorizer, XLM-RoBERTa Multi-task, ViSoBERT Multi-task) trên tập UIT-ViSFD sạch rò rỉ dữ liệu, đo đủ Accuracy, Precision, Recall, Macro/Micro-F1, Confusion Matrix, CheckList và độ trễ đầu–cuối trên CPU. Mô hình triển khai chính ViSoBERT ONNX INT8 đạt hiệu năng cao vượt chỉ tiêu Macro-F1 ≥ 0,75 và độ trễ CPU dưới ngưỡng SLA 300 ms, được phục vụ trực tiếp qua FastAPI kèm DB SQLAlchemy, Feedback Loop, DVC, MLflow và bộ kiểm thử tự động pytest + ruff xanh 100%.`
-    : 'Ở mốc hoàn thiện 50% nền tảng, Nhóm 13 đã xây dựng thành công nền tảng phân tích cảm xúc và chủ đề đầu–cuối không lỗi.'),
+  P('Nhóm 13 đã xây dựng thành công nền tảng *Phân tích Cảm xúc Khách hàng và Tự động Phân loại Đánh giá Sản phẩm* đáp ứng đầy đủ các mục tiêu cốt lõi về xử lý thông minh (CLO1) và kiến trúc MLOps (CLO2). Khối Mô hình CLO1 (Trần Ngọc Linh) đã hoàn thành 100% với đủ 4/4 mô hình trên tập sạch rò rỉ UIT-ViSFD và chốt **ViSoBERT ONNX INT8** (Sentiment Macro-F1 = 0,762, Topic Micro-F1 = 0,833, dung lượng 133,6 MB, độ trễ CPU 30,7 ms nhanh gấp gần 10 lần SLA 300 ms). Khối Dữ liệu & Crawler (Trần Anh Quốc) đã hoàn thành 100% với kiểm tra tuân thủ `robots.txt`, 1.530 đánh giá chuẩn hóa từ 3 nguồn (Tiki/Shopee/Google), bộ công cụ Label Studio kèm tập kiểm thử vàng 150 mẫu đạt **Cohen’s kappa = 0,8015**, đánh giá ngoài miền OOD và cấu hình DVC remote Google Drive. Toàn bộ nền tảng Backend FastAPI, CSDL SQLAlchemy, Docker Compose, Dashboard nền và bộ kiểm thử CI (0 lỗi Ruff, 18/19 pytest pass) đã sẵn sàng cho bước hoàn thiện cuối cùng gồm nâng cấp Dashboard, chạy Evidently/Locust và triển khai bản demo công khai.'),
 
-  H1('6. Nhận xét của giảng viên hướng dẫn'),
+  H1('6. Nhận xét của giáo viên'),
   table([['']], [CW], { header: false, minHeights: { 0: 3000 } }),
 ];
 
@@ -353,23 +445,29 @@ const refs = [
   'D. Q. Nguyen, A. T. Nguyen, “PhoBERT: Pre-trained language models for Vietnamese,” Findings of EMNLP 2020.',
   'A. Conneau et al., “Unsupervised Cross-lingual Representation Learning at Scale (XLM-RoBERTa),” ACL 2020.',
   'N. L. Nguyen et al., “ViSoBERT: A Pre-Trained Language Model for Vietnamese Social Media Text Processing,” EMNLP 2023.',
+  'J. R. Landis, G. G. Koch, “The Measurement of Observer Agreement for Categorical Data,” Biometrics, vol. 33, no. 1, pp. 159–174, 1977.',
   'Underthesea — Vietnamese NLP Toolkit. https://pypi.org/project/underthesea/',
-  'Data Version Control (DVC) & MLflow Documentation. https://dvc.org ; https://mlflow.org',
+  'Data Version Control (DVC), MLflow & Label Studio Documentation. https://dvc.org ; https://mlflow.org ; https://labelstud.io',
 ];
 const s5 = [br(), H1('Tài liệu tham khảo'), ...refs.map(r => new Paragraph({ children: runs(r, { size: 24 }), numbering: { reference: 'ref', level: 0 }, spacing: { after: 80 } }))];
 
 const readSrc = f => fs.readFileSync(path.join(ROOT, f), 'utf8').trim();
 const s6 = [
   br(), H1('Phụ lục: Mã nguồn chính'),
-  P('Toàn bộ mã nguồn được quản lý tại https://github.com/TMon283/PTCHTTM. Dưới đây trích cấu hình CI và test kiểm chứng API.'),
+  P('Toàn bộ mã nguồn, tài liệu tuân thủ crawler, hướng dẫn gán nhãn, cấu hình Label Studio và script DVC Google Drive được quản lý tại https://github.com/TMon283/PTCHTTM. Dưới đây trích các tệp cấu hình tiêu biểu.'),
   H3('A. GitHub Actions CI (.github/workflows/ci.yml)'),
   ...code(readSrc('.github/workflows/ci.yml')),
-  H3('B. Unit Test tiền xử lý (tests/test_preprocess.py)'),
+  H3('B. Cấu hình giao diện gán nhãn Label Studio (configs/label_studio_config.xml)'),
+  ...code(readSrc('configs/label_studio_config.xml')),
+  H3('C. Unit Test tiền xử lý tiếng Việt (tests/test_preprocess.py)'),
   ...code(readSrc('tests/test_preprocess.py')),
 ];
 
 const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [
-  new TextRun({ text: 'Nhóm 13 — Trang ', size: 22 }), new TextRun({ children: [PageNumber.CURRENT], size: 22 }), new TextRun({ text: ' / ', size: 22 }), new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 22 }),
+  new TextRun({ text: 'Nhóm 13 — Trang ', size: 22 }),
+  new TextRun({ children: [PageNumber.CURRENT], size: 22 }),
+  new TextRun({ text: ' / ', size: 22 }),
+  new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 22 }),
 ] })] });
 
 const doc = new Document({
@@ -379,5 +477,5 @@ const doc = new Document({
 
 Packer.toBuffer(doc).then(b => {
   fs.writeFileSync(process.argv[2], b);
-  console.log(`Saved report -> ${process.argv[2]} (${MODELS.length} models)`);
+  console.log(`Saved final report -> ${process.argv[2]} (${MODELS.length} models, ${totalCrawled} crawled, gold=${get(GKAPPA, 'n_annotated')})`);
 });

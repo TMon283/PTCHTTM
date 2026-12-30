@@ -1,19 +1,33 @@
 crawl:
   tiki_category_id: 1789
-  tiki_max_products: 8
+  tiki_category_ids: [1789, 1815, 1846, 1882]
+  tiki_max_products: 16
   tiki_max_pages: 5
+  tiki_max_items: 500
   tiki_delay_sec: 0.6
-  shopee_max_items: 250
-  google_max_items: 250
+  shopee_max_items: 500
+  google_max_items: 500
   google_place_ids:
     - ChIJ_0_N4YordTERsB4x5i0M3gA
     - ChIJN1t_tDeuEmsRUsoyG83frY4
+  google_place_queries:
+    - "Thế Giới Di Động Cầu Giấy Hà Nội"
+    - "CellphoneS Thái Hà Hà Nội"
+    - "FPT Shop Quận 1 TP Hồ Chí Minh"
+    - "Điện Máy Xanh Hải Châu Đà Nẵng"
+    - "Phong Vũ Quận 3 TP Hồ Chí Minh"
 
 data:
   uit_visfd_url: https://github.com/LuongPhan/UIT-ViSFD/raw/main/UIT-ViSFD.zip
   raw_dir: data/raw
   processed_dir: data/processed
+  gold_dir: data/gold
   min_text_len: 2
+
+gold:
+  per_source_sample: 50
+  seed: 42
+  annotators: ["Trần Anh Quốc", "Vũ Thu Trang"]
 
 train:
   seeds: [42, 43, 44]
