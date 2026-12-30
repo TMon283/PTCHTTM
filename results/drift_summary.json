@@ -1,0 +1,1296 @@
+{
+  "generated_at": "2026-12-30T13:58:10.792728+00:00",
+  "status": "generated",
+  "reference_source": "temporal_split_from_predictions",
+  "current_source": "data/processed/predictions.csv",
+  "reference_rows": 509,
+  "current_rows": 509,
+  "drift_share": 1.0,
+  "drifted_columns": [
+    "char_count",
+    "sentiment",
+    "word_count"
+  ],
+  "alert_threshold": 0.3,
+  "sentiment_shift_threshold": 0.1,
+  "max_sentiment_shift": 0.1356,
+  "retrain_recommended": true,
+  "alert_level": "critical",
+  "alert_message": "Cảnh báo MỨC CAO: Phát hiện drift trên 3/3 đặc trưng (tỉ lệ 100%, lệch phân bố cảm xúc tối đa 13.6%). Khuyến nghị kích hoạt tái huấn luyện (retrain) mô hình.",
+  "column_drift": {
+    "word_count": {
+      "test": "ks_2samp",
+      "statistic": 0.387,
+      "p_value": 0.0,
+      "drifted": true
+    },
+    "char_count": {
+      "test": "ks_2samp",
+      "statistic": 0.4185,
+      "p_value": 0.0,
+      "drifted": true
+    },
+    "sentiment": {
+      "test": "chi2_contingency",
+      "statistic": 19.0897,
+      "p_value": 7.2e-05,
+      "drifted": true
+    }
+  },
+  "length_stats": {
+    "word_count": {
+      "ref_mean": 35.91,
+      "ref_median": 28.0,
+      "ref_p95": 79.6,
+      "cur_mean": 35.77,
+      "cur_median": 18.0,
+      "cur_p95": 130.0,
+      "mean_shift_pct": -0.4
+    },
+    "char_count": {
+      "ref_mean": 157.68,
+      "ref_median": 125.0,
+      "ref_p95": 358.6,
+      "cur_mean": 156.07,
+      "cur_median": 81.0,
+      "cur_p95": 564.6,
+      "mean_shift_pct": -1.02
+    }
+  },
+  "sentiment_distribution": {
+    "reference": {
+      "tiêu cực": 0.3399,
+      "trung tính": 0.1572,
+      "tích cực": 0.5029
+    },
+    "current": {
+      "tiêu cực": 0.2475,
+      "trung tính": 0.1139,
+      "tích cực": 0.6385
+    }
+  },
+  "weekly_sentiment_trend": [
+    {
+      "week": "2016-12-05",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2017-05-01",
+      "total": 1,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2017-05-29",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2017-06-05",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2017-06-19",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2017-07-03",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.5,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2017-10-16",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2017-11-20",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2018-02-05",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 1.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2018-02-26",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2018-04-30",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2018-06-04",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2018-07-16",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2018-07-30",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2018-08-06",
+      "total": 3,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 3,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2018-11-05",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2018-11-12",
+      "total": 1,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2018-12-17",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 1.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-02-04",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2019-02-18",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 1.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-03-04",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2019-03-11",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2019-03-25",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2019-04-08",
+      "total": 1,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-04-15",
+      "total": 1,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-04-22",
+      "total": 3,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.6667,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2019-04-29",
+      "total": 5,
+      "count_tiêu cực": 4,
+      "ratio_tiêu cực": 0.8,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.2
+    },
+    {
+      "week": "2019-05-06",
+      "total": 4,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.75,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.25,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-05-13",
+      "total": 6,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.1667,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.3333,
+      "count_tích cực": 3,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2019-05-20",
+      "total": 3,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.6667,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-05-27",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2019-06-03",
+      "total": 1,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-06-10",
+      "total": 3,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.6667,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2019-06-17",
+      "total": 4,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.75,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.25
+    },
+    {
+      "week": "2019-06-24",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2019-07-08",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.5,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2019-07-15",
+      "total": 3,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.3333,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.6667
+    },
+    {
+      "week": "2019-07-22",
+      "total": 2,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.5,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2019-07-29",
+      "total": 2,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.5,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2019-08-05",
+      "total": 2,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-08-12",
+      "total": 2,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.5,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2019-08-19",
+      "total": 1,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-08-26",
+      "total": 1,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-09-02",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2019-09-09",
+      "total": 3,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.6667
+    },
+    {
+      "week": "2019-09-16",
+      "total": 3,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.6667,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2019-09-23",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2019-09-30",
+      "total": 3,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.3333,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2019-10-07",
+      "total": 4,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.25,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.25,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2019-10-14",
+      "total": 5,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.4,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.2,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.4
+    },
+    {
+      "week": "2019-10-21",
+      "total": 1,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-10-28",
+      "total": 6,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.1667,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.1667,
+      "count_tích cực": 4,
+      "ratio_tích cực": 0.6667
+    },
+    {
+      "week": "2019-11-04",
+      "total": 6,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.5,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.1667,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2019-11-11",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.5,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2019-11-18",
+      "total": 3,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.6667,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2019-11-25",
+      "total": 5,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.6,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.4
+    },
+    {
+      "week": "2019-12-02",
+      "total": 3,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.6667
+    },
+    {
+      "week": "2019-12-09",
+      "total": 3,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.6667,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2019-12-16",
+      "total": 3,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.3333,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2019-12-23",
+      "total": 3,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.3333,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2019-12-30",
+      "total": 8,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.25,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.25,
+      "count_tích cực": 4,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2020-01-06",
+      "total": 6,
+      "count_tiêu cực": 4,
+      "ratio_tiêu cực": 0.6667,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2020-01-13",
+      "total": 8,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.25,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.25,
+      "count_tích cực": 4,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2020-01-20",
+      "total": 7,
+      "count_tiêu cực": 4,
+      "ratio_tiêu cực": 0.5714,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.2857,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.1429
+    },
+    {
+      "week": "2020-01-27",
+      "total": 6,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.1667,
+      "count_tích cực": 3,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2020-02-03",
+      "total": 13,
+      "count_tiêu cực": 6,
+      "ratio_tiêu cực": 0.4615,
+      "count_trung tính": 3,
+      "ratio_trung tính": 0.2308,
+      "count_tích cực": 4,
+      "ratio_tích cực": 0.3077
+    },
+    {
+      "week": "2020-02-10",
+      "total": 6,
+      "count_tiêu cực": 4,
+      "ratio_tiêu cực": 0.6667,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2020-02-17",
+      "total": 14,
+      "count_tiêu cực": 4,
+      "ratio_tiêu cực": 0.2857,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.1429,
+      "count_tích cực": 8,
+      "ratio_tích cực": 0.5714
+    },
+    {
+      "week": "2020-02-24",
+      "total": 6,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.1667,
+      "count_tích cực": 5,
+      "ratio_tích cực": 0.8333
+    },
+    {
+      "week": "2020-03-02",
+      "total": 5,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.4,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 3,
+      "ratio_tích cực": 0.6
+    },
+    {
+      "week": "2020-03-09",
+      "total": 9,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 6,
+      "ratio_tích cực": 0.6667
+    },
+    {
+      "week": "2020-03-16",
+      "total": 7,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.2857,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.2857,
+      "count_tích cực": 3,
+      "ratio_tích cực": 0.4286
+    },
+    {
+      "week": "2020-03-23",
+      "total": 7,
+      "count_tiêu cực": 4,
+      "ratio_tiêu cực": 0.5714,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 3,
+      "ratio_tích cực": 0.4286
+    },
+    {
+      "week": "2020-03-30",
+      "total": 14,
+      "count_tiêu cực": 7,
+      "ratio_tiêu cực": 0.5,
+      "count_trung tính": 3,
+      "ratio_trung tính": 0.2143,
+      "count_tích cực": 4,
+      "ratio_tích cực": 0.2857
+    },
+    {
+      "week": "2020-04-06",
+      "total": 13,
+      "count_tiêu cực": 5,
+      "ratio_tiêu cực": 0.3846,
+      "count_trung tính": 4,
+      "ratio_trung tính": 0.3077,
+      "count_tích cực": 4,
+      "ratio_tích cực": 0.3077
+    },
+    {
+      "week": "2020-04-13",
+      "total": 10,
+      "count_tiêu cực": 5,
+      "ratio_tiêu cực": 0.5,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 5,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2020-04-20",
+      "total": 12,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.0833,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.1667,
+      "count_tích cực": 9,
+      "ratio_tích cực": 0.75
+    },
+    {
+      "week": "2020-04-27",
+      "total": 11,
+      "count_tiêu cực": 4,
+      "ratio_tiêu cực": 0.3636,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.1818,
+      "count_tích cực": 5,
+      "ratio_tích cực": 0.4545
+    },
+    {
+      "week": "2020-05-04",
+      "total": 13,
+      "count_tiêu cực": 4,
+      "ratio_tiêu cực": 0.3077,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.1538,
+      "count_tích cực": 7,
+      "ratio_tích cực": 0.5385
+    },
+    {
+      "week": "2020-05-11",
+      "total": 11,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.1818,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.0909,
+      "count_tích cực": 8,
+      "ratio_tích cực": 0.7273
+    },
+    {
+      "week": "2020-05-18",
+      "total": 12,
+      "count_tiêu cực": 7,
+      "ratio_tiêu cực": 0.5833,
+      "count_trung tính": 3,
+      "ratio_trung tính": 0.25,
+      "count_tích cực": 2,
+      "ratio_tích cực": 0.1667
+    },
+    {
+      "week": "2020-05-25",
+      "total": 8,
+      "count_tiêu cực": 5,
+      "ratio_tiêu cực": 0.625,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 3,
+      "ratio_tích cực": 0.375
+    },
+    {
+      "week": "2020-06-01",
+      "total": 12,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.25,
+      "count_trung tính": 5,
+      "ratio_trung tính": 0.4167,
+      "count_tích cực": 4,
+      "ratio_tích cực": 0.3333
+    },
+    {
+      "week": "2020-06-08",
+      "total": 11,
+      "count_tiêu cực": 6,
+      "ratio_tiêu cực": 0.5455,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.0909,
+      "count_tích cực": 4,
+      "ratio_tích cực": 0.3636
+    },
+    {
+      "week": "2020-06-15",
+      "total": 10,
+      "count_tiêu cực": 2,
+      "ratio_tiêu cực": 0.2,
+      "count_trung tính": 3,
+      "ratio_trung tính": 0.3,
+      "count_tích cực": 5,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2020-06-22",
+      "total": 4,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.75,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.25,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2020-06-29",
+      "total": 7,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.1429,
+      "count_tích cực": 6,
+      "ratio_tích cực": 0.8571
+    },
+    {
+      "week": "2020-07-06",
+      "total": 9,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.1111,
+      "count_tích cực": 5,
+      "ratio_tích cực": 0.5556
+    },
+    {
+      "week": "2020-07-13",
+      "total": 9,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.3333,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.2222,
+      "count_tích cực": 4,
+      "ratio_tích cực": 0.4444
+    },
+    {
+      "week": "2020-07-20",
+      "total": 15,
+      "count_tiêu cực": 4,
+      "ratio_tiêu cực": 0.2667,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.1333,
+      "count_tích cực": 9,
+      "ratio_tích cực": 0.6
+    },
+    {
+      "week": "2020-07-27",
+      "total": 6,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.1667,
+      "count_trung tính": 2,
+      "ratio_trung tính": 0.3333,
+      "count_tích cực": 3,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2020-08-03",
+      "total": 11,
+      "count_tiêu cực": 5,
+      "ratio_tiêu cực": 0.4545,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.0909,
+      "count_tích cực": 5,
+      "ratio_tích cực": 0.4545
+    },
+    {
+      "week": "2020-08-10",
+      "total": 12,
+      "count_tiêu cực": 5,
+      "ratio_tiêu cực": 0.4167,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.0833,
+      "count_tích cực": 6,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2020-08-17",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2025-09-15",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2025-09-29",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2025-10-20",
+      "total": 3,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 3,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2025-11-03",
+      "total": 2,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 0.5,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2025-11-17",
+      "total": 4,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 4,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2025-12-15",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2026-03-30",
+      "total": 1,
+      "count_tiêu cực": 1,
+      "ratio_tiêu cực": 1.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2026-05-11",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2026-06-08",
+      "total": 2,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 2,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2026-06-22",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 1.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2026-07-06",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2026-07-13",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 1,
+      "ratio_trung tính": 1.0,
+      "count_tích cực": 0,
+      "ratio_tích cực": 0.0
+    },
+    {
+      "week": "2026-07-20",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2026-08-17",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2026-09-14",
+      "total": 1,
+      "count_tiêu cực": 0,
+      "ratio_tiêu cực": 0.0,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 1,
+      "ratio_tích cực": 1.0
+    },
+    {
+      "week": "2026-09-28",
+      "total": 58,
+      "count_tiêu cực": 15,
+      "ratio_tiêu cực": 0.2586,
+      "count_trung tính": 6,
+      "ratio_trung tính": 0.1034,
+      "count_tích cực": 37,
+      "ratio_tích cực": 0.6379
+    },
+    {
+      "week": "2026-10-05",
+      "total": 68,
+      "count_tiêu cực": 14,
+      "ratio_tiêu cực": 0.2059,
+      "count_trung tính": 11,
+      "ratio_trung tính": 0.1618,
+      "count_tích cực": 43,
+      "ratio_tích cực": 0.6324
+    },
+    {
+      "week": "2026-10-12",
+      "total": 50,
+      "count_tiêu cực": 12,
+      "ratio_tiêu cực": 0.24,
+      "count_trung tính": 5,
+      "ratio_trung tính": 0.1,
+      "count_tích cực": 33,
+      "ratio_tích cực": 0.66
+    },
+    {
+      "week": "2026-10-19",
+      "total": 50,
+      "count_tiêu cực": 13,
+      "ratio_tiêu cực": 0.26,
+      "count_trung tính": 7,
+      "ratio_trung tính": 0.14,
+      "count_tích cực": 30,
+      "ratio_tích cực": 0.6
+    },
+    {
+      "week": "2026-10-26",
+      "total": 41,
+      "count_tiêu cực": 9,
+      "ratio_tiêu cực": 0.2195,
+      "count_trung tính": 3,
+      "ratio_trung tính": 0.0732,
+      "count_tích cực": 29,
+      "ratio_tích cực": 0.7073
+    },
+    {
+      "week": "2026-11-02",
+      "total": 33,
+      "count_tiêu cực": 13,
+      "ratio_tiêu cực": 0.3939,
+      "count_trung tính": 1,
+      "ratio_trung tính": 0.0303,
+      "count_tích cực": 19,
+      "ratio_tích cực": 0.5758
+    },
+    {
+      "week": "2026-11-09",
+      "total": 37,
+      "count_tiêu cực": 8,
+      "ratio_tiêu cực": 0.2162,
+      "count_trung tính": 3,
+      "ratio_trung tính": 0.0811,
+      "count_tích cực": 26,
+      "ratio_tích cực": 0.7027
+    },
+    {
+      "week": "2026-11-16",
+      "total": 42,
+      "count_tiêu cực": 12,
+      "ratio_tiêu cực": 0.2857,
+      "count_trung tính": 5,
+      "ratio_trung tính": 0.119,
+      "count_tích cực": 25,
+      "ratio_tích cực": 0.5952
+    },
+    {
+      "week": "2026-11-23",
+      "total": 36,
+      "count_tiêu cực": 15,
+      "ratio_tiêu cực": 0.4167,
+      "count_trung tính": 3,
+      "ratio_trung tính": 0.0833,
+      "count_tích cực": 18,
+      "ratio_tích cực": 0.5
+    },
+    {
+      "week": "2026-11-30",
+      "total": 33,
+      "count_tiêu cực": 7,
+      "ratio_tiêu cực": 0.2121,
+      "count_trung tính": 7,
+      "ratio_trung tính": 0.2121,
+      "count_tích cực": 19,
+      "ratio_tích cực": 0.5758
+    },
+    {
+      "week": "2026-12-07",
+      "total": 36,
+      "count_tiêu cực": 6,
+      "ratio_tiêu cực": 0.1667,
+      "count_trung tính": 6,
+      "ratio_trung tính": 0.1667,
+      "count_tích cực": 24,
+      "ratio_tích cực": 0.6667
+    },
+    {
+      "week": "2026-12-14",
+      "total": 38,
+      "count_tiêu cực": 9,
+      "ratio_tiêu cực": 0.2368,
+      "count_trung tính": 4,
+      "ratio_trung tính": 0.1053,
+      "count_tích cực": 25,
+      "ratio_tích cực": 0.6579
+    },
+    {
+      "week": "2026-12-21",
+      "total": 26,
+      "count_tiêu cực": 3,
+      "ratio_tiêu cực": 0.1154,
+      "count_trung tính": 0,
+      "ratio_trung tính": 0.0,
+      "count_tích cực": 23,
+      "ratio_tích cực": 0.8846
+    }
+  ],
+  "report_html": "results/drift_report.html",
+  "overview_chart": "results/drift_overview.png"
+}

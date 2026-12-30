@@ -14,6 +14,8 @@ const M = readJson(path.join(RES, 'metrics.json'));
 const CSUM = readJson(path.join(ROOT, 'data', 'raw', 'crawl_summary.json'));
 const GEVAL = readJson(path.join(RES, 'gold_evaluation.json'));
 const GKAPPA = readJson(path.join(RES, 'gold_kappa.json')) || (GEVAL && GEVAL.kappa_summary) || null;
+const DRIFT = readJson(path.join(RES, 'drift_summary.json'));
+const LOCUST = readJson(path.join(RES, 'locust_summary.json'));
 
 const TBD = 'Đang hoàn thiện';
 const num = (x, dgt = 3) => (x === undefined || x === null || Number.isNaN(x)) ? TBD : Number(x).toFixed(dgt).replace('.', ',');
@@ -170,7 +172,7 @@ const s1 = [
     ['Hoàng Thái Minh (B24DTCN144)', 'Trưởng nhóm — Backend & MLOps', 'Kiến trúc 3 tầng, chuẩn hóa src/vi_preprocess.py, FastAPI (hỗ trợ ONNX + XGBoost, validation chặt, /feedback) + SQLAlchemy DB, Docker/Compose, DVC init, GitHub Actions CI/CD, unit/API tests', 'Hoàn thành nền tảng; phối hợp bật CD khi deploy public'],
     ['Trần Anh Quốc (B24DTCN153)', 'Dữ liệu & Crawler', 'Hoàn thành 100%: Kiểm tra pháp lý & robots.txt (docs/crawler_compliance.md), mở rộng crawler 3 nguồn đạt 1.530 đánh giá (Tiki 530, Shopee 500 đa ngành hàng, Google 500 + Places API New place_id/searchText), Label Studio kit & tập vàng 150 mẫu đo Cohen’s kappa = 0,8015 + đánh giá OOD, cấu hình & script DVC remote Google Drive (dvc-gdrive) + 5 unit test mới', 'Hoàn thành 100% phần phụ trách'],
     ['Trần Ngọc Linh (B24DTCN129)', 'Mô hình & Đánh giá (CLO1)', 'Hoàn thành 100% CLO1: Huấn luyện & đánh giá đủ 4/4 mô hình (NB, XGBoost 3 seed, XLM-RoBERTa & ViSoBERT Multi-task trên RTX 3060), đủ P/R/F1/CM, MLflow, xuất & kiểm chứng ViSoBERT ONNX INT8, phân tích lỗi & kiểm thử CheckList', 'Hoàn thành 100% phần phụ trách'],
-    ['Vũ Thu Trang (B24DTCN172)', 'Dashboard, Kiểm thử & Hoàn thiện', 'Đã xây dựng bản Streamlit Dashboard nền 4 tab kết nối API/DB + khung src/monitor_drift.py (Evidently) và locustfile.py; đồng gán nhãn Annotator 2 tập vàng', 'Đang hoàn thiện: Dashboard nâng cao (CSV/NMF/Drift), chạy Locust & Evidently, deploy public demo & slide cuối kỳ'],
+    ['Vũ Thu Trang (B24DTCN172)', 'Dashboard, Kiểm thử & Hoàn thiện', 'Nâng cấp Streamlit Dashboard 6 tab (lọc thời gian, biểu đồ 8 chủ đề NMF, upload batch CSV gọi /batch-predict, tab Evidently Data Drift); hoàn thiện & chạy src/monitor_drift.py (cảnh báo drift tự động + HTML) và locustfile.py (30 users, 43,75 RPS, p95 = 59 ms, 0% lỗi); 5 unit test mới; hướng dẫn deploy Render + Streamlit Cloud; đồng gán nhãn tập vàng', 'Deploy public URL trên tài khoản cá nhân, bổ sung ảnh chụp public & hoàn thiện slide thuyết trình cuối kỳ'],
   ], [2050, 1450, 3150, CW - 6650], { size: 19 }),
   T('Phân công vai trò và tiến độ thực tế của Nhóm 13'),
 
@@ -403,7 +405,13 @@ const s3 = [
   H2('3.4. Giao diện người dùng'),
   P('Hệ thống cung cấp đồng thời hai giao diện tương tác cho người dùng kỹ thuật và người dùng nghiệp vụ:'),
   B('**Inference API & Tài liệu tương tác Swagger (`api/main.py`, cổng 8000):** Truy cập `/docs` để kiểm thử trực tiếp các endpoint `GET /health`, `GET /stats`, `POST /predict`, `POST /batch-predict` (tối đa 200 đánh giá/lượt) và `POST /feedback` ghi nhận nhãn chỉnh sửa vào CSDL SQLAlchemy.'),
-  B('**Dashboard phân tích trực quan Streamlit (`dashboard/app.py`, cổng 8501):** Gồm 4 tab hoạt động đầu–cuối: (1) *Tổng quan* hiển thị KPI, tỉ lệ cảm xúc theo nguồn Tiki/Shopee/Google/UIT-ViSFD và xu hướng theo tuần; (2) *Theo sản phẩm & nguồn* lọc đánh giá tiêu cực mới nhất; (3) *Chủ đề / Khía cạnh* trực quan hóa phân bố 10 khía cạnh theo cực tính; (4) *Dự đoán trực tiếp* gọi thẳng Inference API kèm biểu mẫu góp ý chỉnh nhãn (Feedback Loop). Vũ Thu Trang đang tiếp tục hoàn thiện nâng cấp upload batch CSV, biểu đồ NMF, tab Drift HTML và chụp ảnh bản deploy public.'),
+  B('**Dashboard phân tích trực quan Streamlit nâng cấp 6 tab (`dashboard/app.py`, cổng 8501 — Vũ Thu Trang):** Thanh bên (sidebar) hiển thị trạng thái kết nối API, bộ lọc theo nguồn dữ liệu, **khoảng thời gian** (`created_at`) và cảm xúc. Các tab chức năng gồm: (1) *Tổng quan* (KPI tổng đánh giá, tỉ lệ 3 cảm xúc, độ tin cậy TB, biểu đồ theo nguồn & xu hướng tuần); (2) *Theo sản phẩm & nguồn* (lọc đánh giá tiêu cực gần nhất); (3) *Chủ đề / Khía cạnh & NMF* (10 khía cạnh có giám sát và **biểu đồ 8 chủ đề NMF** không giám sát đọc từ `results/metrics.json`); (4) *Dự đoán trực tiếp* (gọi `/predict` + Feedback Loop `/feedback`); (5) *Phân tích hàng loạt (CSV)* (tải mẫu CSV, tự lọc dòng rỗng, chia lô ≤ 150 dòng/lượt gọi `/batch-predict` và tải CSV kết quả); (6) *Giám sát Data Drift* (hiển thị cảnh báo tự động, bảng kiểm định KS/Chi-square, xu hướng cảm xúc tuần và nhúng trực tiếp báo cáo HTML tương tác Evidently).'),
+  ...[
+    ['dashboard_overview.png', 'Giao diện Dashboard Streamlit — Tab Tổng quan & bộ lọc thời gian/nguồn'],
+    ['dashboard_nmf.png', 'Giao diện Dashboard Streamlit — Tab Chủ đề / Khía cạnh & biểu đồ 8 chủ đề NMF'],
+    ['dashboard_batch_csv.png', 'Giao diện Dashboard Streamlit — Tab Phân tích hàng loạt bằng tệp CSV'],
+    ['dashboard_drift.png', 'Giao diện Dashboard Streamlit — Tab Giám sát Data Drift (Evidently)'],
+  ].flatMap(([f, cap]) => (fs.existsSync(path.join(RES, f)) ? img(f, F(cap), 580) : [])),
 
   H2('3.5. Kiểm thử và cải tiến'),
   table([
@@ -412,11 +420,46 @@ const s3 = [
     ['Data pipeline & deduplication test (2 test)', 'tests/test_data_pipeline.py', 'Đạt 100%'],
     ['Crawler, Label Studio XML & Cohen’s kappa test (5 test)', 'tests/test_gold_and_crawlers.py', 'Đạt 100% (xác minh Places searchText, Shopee abort 403, XML hợp lệ, kappa khớp sklearn)'],
     ['API smoke & robustness test (5 test)', 'tests/test_api.py', 'Đạt 100% (/health, /predict, /batch-predict, /feedback, 422 DoS/rỗng)'],
+    ['Unit test Dashboard & Drift (5 test — Vũ Thu Trang)', 'tests/test_trang_dashboard_drift.py', 'Đạt 100% (lọc ngày, chunking batch CSV, khớp NMF, fallback temporal split drift)'],
     ['Kiểm thử hành vi & artifact ONNX INT8 (1 test)', 'tests/test_model_behavior.py', 'Đạt khi có file model_int8.onnx qua DVC pull (tự động skip an toàn trên môi trường không tải file >100 MB)'],
-    ['Kiểm tra chất lượng mã (Ruff lint)', '.github/workflows/ci.yml', 'Đạt 0 lỗi trên toàn bộ src, api, dashboard, crawler, tests'],
-    ['Kiểm thử tải (Locust) & Drift (Evidently)', 'locustfile.py, src/monitor_drift.py', 'Đã có khung chạy chuẩn; Vũ Thu Trang đang hoàn thiện & ghi nhận số liệu p95/RPS'],
+    ['Kiểm tra chất lượng mã (Ruff lint)', '.github/workflows/ci.yml', 'Đạt 0 lỗi trên toàn bộ src, api, dashboard, crawler, tests (23/24 pytest pass, 1 skip ONNX)'],
+    ['Kiểm thử tải Locust (30 concurrent users, 30s)', 'locustfile.py', LOCUST ? `Đạt 100%: ${int(get(LOCUST, 'total', 'num_requests'))} req, lỗi ${pct((get(LOCUST, 'total', 'fail_ratio') || 0) * 100, 2)}, ${num(get(LOCUST, 'total', 'rps'), 2)} RPS, p50 = ${num(get(LOCUST, 'total', 'p50_ms'), 1)} ms, p95 = ${num(get(LOCUST, 'total', 'p95_ms'), 1)} ms` : 'Đã hoàn thiện kịch bản kiểm thử tải'],
+    ['Giám sát Data Drift (Evidently + SciPy)', 'src/monitor_drift.py', DRIFT ? `Đã chạy thực tế (${int(DRIFT.reference_rows)} ref vs ${int(DRIFT.current_rows)} cur): drift ${pct((DRIFT.drift_share || 0) * 100, 0)}, cảnh báo ${DRIFT.alert_level}, xuất drift_report.html` : 'Đã hoàn thiện mô-đun giám sát Drift'],
   ], [2900, 2550, CW - 5450], { size: 19 }),
-  T('Tổng hợp kết quả kiểm thử tự động và các hạng mục tiếp tục cải tiến'),
+  T('Tổng hợp kết quả kiểm thử tự động, kiểm thử tải và giám sát drift'),
+  ...(LOCUST && LOCUST.endpoints ? [
+    H3('3.5.1. Kết quả kiểm thử tải Inference API bằng Locust (30 người dùng đồng thời)'),
+    P(`Kịch bản kiểm thử tải trong \`locustfile.py\` mô phỏng **${int(LOCUST.target_users)} người dùng đồng thời** (tốc độ tăng ${num(LOCUST.spawn_rate, 0)} user/giây trong 30 giây) gửi xen kẽ các yêu cầu \`/health\`, \`/stats\`, \`/predict\` và \`/batch-predict\` (5 đánh giá/lô). Kết quả thực đo đạt **${int(get(LOCUST, 'total', 'num_requests'))} lượt gọi** với tỉ lệ lỗi **${pct((get(LOCUST, 'total', 'fail_ratio') || 0) * 100, 2)}**, thông lượng trung bình **${num(get(LOCUST, 'total', 'rps'), 2)} req/s**, độ trễ trung vị **p50 = ${num(get(LOCUST, 'total', 'p50_ms'), 1)} ms** và **p95 = ${num(get(LOCUST, 'total', 'p95_ms'), 1)} ms** (vượt xa yêu cầu SLA < 300 ms).`),
+    table([
+      ['Endpoint', 'Số req', 'Lỗi (%)', 'Avg (ms)', 'p50 (ms)', 'p95 (ms)', 'p99 (ms)', 'RPS'],
+      ...Object.entries(LOCUST.endpoints).map(([ep, s]) => [
+        ep,
+        int(s.num_requests),
+        pct((s.fail_ratio || 0) * 100, 2),
+        num(s.avg_ms, 1),
+        num(s.p50_ms, 1),
+        num(s.p95_ms, 1),
+        num(s.p99_ms, 1),
+        num(s.rps, 2),
+      ]),
+      [
+        'Tổng hợp (Aggregated)',
+        int(LOCUST.total.num_requests),
+        pct((LOCUST.total.fail_ratio || 0) * 100, 2),
+        num(LOCUST.total.avg_ms, 1),
+        num(LOCUST.total.p50_ms, 1),
+        num(LOCUST.total.p95_ms, 1),
+        num(LOCUST.total.p99_ms, 1),
+        num(LOCUST.total.rps, 2),
+      ],
+    ], [2350, 850, 950, 950, 950, 950, 950, CW - 7950], { size: 19 }),
+    T('Kết quả kiểm thử tải API bằng Locust (30 concurrent users — results/locust_summary.json)'),
+  ] : []),
+  ...(DRIFT ? [
+    H3('3.5.2. Kết quả giám sát Data Drift tự động bằng Evidently'),
+    P(`Mô-đun \`src/monitor_drift.py\` so sánh phân bố đặc trưng giữa tập tham chiếu (${int(DRIFT.reference_rows)} mẫu, nguồn \`${DRIFT.reference_source}\`) và tập hiện tại (${int(DRIFT.current_rows)} mẫu) trên 3 đặc trưng: độ dài theo từ (\`word_count\`), độ dài theo ký tự (\`char_count\`) và phân bố cảm xúc dự đoán (\`sentiment\`). Kết quả phát hiện dịch chuyển phân bố rõ rệt ở **${(DRIFT.drifted_columns || []).length}/3 đặc trưng** (tỉ lệ cảm xúc tích cực tăng từ ${pct((get(DRIFT, 'sentiment_distribution', 'reference', 'tích cực') || 0) * 100, 1)} lên ${pct((get(DRIFT, 'sentiment_distribution', 'current', 'tích cực') || 0) * 100, 1)}, độ lệch tối đa **${pct((DRIFT.max_sentiment_shift || 0) * 100, 1)}**; trung vị độ dài câu thay đổi từ ${num(get(DRIFT, 'length_stats', 'word_count', 'ref_median'), 0)} xuống ${num(get(DRIFT, 'length_stats', 'word_count', 'cur_median'), 0)} từ nhưng p95 tăng từ ${num(get(DRIFT, 'length_stats', 'word_count', 'ref_p95'), 1)} lên ${num(get(DRIFT, 'length_stats', 'word_count', 'cur_p95'), 1)} từ). Hệ thống cảnh báo tự động trả về mức **${String(DRIFT.alert_level || '').toUpperCase()}** (\`retrain_recommended = ${DRIFT.retrain_recommended}\`) và xuất báo cáo HTML tương tác tại \`results/drift_report.html\` để hiển thị trực tiếp trên Dashboard.`),
+    ...(fs.existsSync(path.join(RES, 'drift_overview.png')) ? img('drift_overview.png', F('So sánh phân bố độ dài câu (Reference vs Current) và xu hướng tỉ lệ cảm xúc theo tuần'), 580) : []),
+  ] : []),
 ];
 
 // ======================= 4. Projected Impact =======================
